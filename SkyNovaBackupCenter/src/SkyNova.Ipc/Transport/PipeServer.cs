@@ -137,7 +137,10 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
                     // Process concurrently so a long call does not block progress pushes or other calls.
                     _ = Task.Run(async () =>
                     {
-                        var resp = await owner._dispatcher.DispatchAsync(req, caller).ConfigureAwait(false);
+                        var sw = System.Diagnostics.Stopwatch.StartNew();
+                        var resp = await owner._dispatcher.DispatchAsync(req, caller!).ConfigureAwait(false);
+                        if (sw.ElapsedMilliseconds >= 500)
+                            owner._logger.LogWarning("Slow API call {Method} took {ElapsedMs} ms in the service", req.Method, sw.ElapsedMilliseconds);
                         try { await Framing.WriteAsync(pipe, resp, _writeLock, ct).ConfigureAwait(false); }
                         catch (Exception ex) when (ex is IOException or ObjectDisposedException) { /* client gone */ }
                     }, ct);

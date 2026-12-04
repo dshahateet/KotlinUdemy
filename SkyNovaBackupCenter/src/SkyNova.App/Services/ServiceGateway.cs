@@ -163,23 +163,34 @@ public class GatewayApiProxy : DispatchProxy
             throw Map(tie.InnerException, role);
         }
         if (result is not Task task) return result;
-        if (!targetMethod.ReturnType.IsGenericType) return WrapVoidAsync(task, role);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        if (!targetMethod.ReturnType.IsGenericType) return WrapVoidAsync(task, role, targetMethod.Name, sw);
         var t = targetMethod.ReturnType.GetGenericArguments()[0];
-        return WrapGeneric.MakeGenericMethod(t).Invoke(null, new object[] { task, role });
+        return WrapGeneric.MakeGenericMethod(t).Invoke(null, new object[] { task, role, targetMethod.Name, sw });
     }
 
     private static Exception Map(Exception ex, UserRole role) =>
         ex is SkyNova.Ipc.Transport.IpcUnauthorizedException ? new InsufficientPermissionsException(role, ex.Message) : ex;
 
-    private static async Task WrapVoidAsync(Task task, UserRole role)
+    private static async Task WrapVoidAsync(Task task, UserRole role, string name, System.Diagnostics.Stopwatch sw)
     {
         try { await task.ConfigureAwait(false); }
         catch (Exception ex) when (ex is SkyNova.Ipc.Transport.IpcUnauthorizedException) { throw Map(ex, role); }
+        finally { LogIfSlow(name, sw); }
     }
 
-    private static async Task<T> WrapAsync<T>(Task task, UserRole role)
+    private static async Task<T> WrapAsync<T>(Task task, UserRole role, string name, System.Diagnostics.Stopwatch sw)
     {
         try { return await ((Task<T>)task).ConfigureAwait(false); }
         catch (Exception ex) when (ex is SkyNova.Ipc.Transport.IpcUnauthorizedException) { throw Map(ex, role); }
+        finally { LogIfSlow(name, sw); }
+    }
+
+    /// <summary>Round trips (app → service → app) slower than this are logged, to find the cause of a sluggish UI.</summary>
+    private const int SlowCallMs = 500;
+
+    private static void LogIfSlow(string name, System.Diagnostics.Stopwatch sw)
+    {
+        if (sw.ElapsedMilliseconds >= SlowCallMs) UiLog.Warn($"Slow service call: {name} took {sw.ElapsedMilliseconds} ms (round trip).");
     }
 }

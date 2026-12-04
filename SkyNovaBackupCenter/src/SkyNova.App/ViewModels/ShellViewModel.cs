@@ -73,6 +73,7 @@ public sealed partial class ShellViewModel : ObservableObject
         S.Localization.LanguageChanged += (_, _) => OnLanguageChanged();
         S.Theme.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ThemeService.IsDark)) Navigation.ReloadView(); };
         _isSidebarCollapsed = S.Preferences.Current.SidebarCollapsed;
+        UiWatchdog.CurrentPage = () => Navigation.Current?.GetType().Name;
     }
 
     public AppServices S { get; }

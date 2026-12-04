@@ -30,6 +30,7 @@ public partial class App : Application
 
         base.OnStartup(e);
         UiLog.Info("SkyNova Backup Center UI starting.");
+        UiWatchdog.Start(Dispatcher);
 
         var preferences = new PreferencesService();
         var prefs = preferences.Load();
