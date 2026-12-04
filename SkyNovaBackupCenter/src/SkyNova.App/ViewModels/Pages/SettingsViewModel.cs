@@ -63,7 +63,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     public string Version => Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0]
                              ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? Format.Dash;
     public string Runtime => System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription;
-    public string PreferencesPath => PreferencesService.FilePath;
+    public string PreferencesPath => S.Preferences.FilePath;
     public string LogsPath => UiLog.Folder;
     public List<ThirdPartyComponent> Components { get; } = new()
     {

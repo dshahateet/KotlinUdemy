@@ -186,7 +186,7 @@ public sealed partial class ActivityViewModel : PageViewModel
 /// <summary>Destination transfer row (shared by Activity and History).</summary>
 public sealed class TransferView(JobTransfer t)
 {
-    public JobTransfer Transfer { get; } = t;
+    public JobTransfer Transfer => t;
     public TransferStatus Status => t.Status;
     public DestinationRole Role => t.Role;
     public string Path => t.RemotePath ?? Format.Dash;

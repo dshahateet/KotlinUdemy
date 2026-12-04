@@ -75,7 +75,9 @@ public sealed partial class CompressionViewModel : PageViewModel
             var servers = await Api.GetServersAsync();
             ServerOptions = Options.Servers(servers);
             _serversLoaded = true;
+#pragma warning disable MVVMTK0034
             SetProperty(ref _selectedServer, ServerOptions[0], nameof(SelectedServer));
+#pragma warning restore MVVMTK0034
         }
         var summary = await Api.GetCompressionSummaryAsync(SelectedServer?.Value);
         Summary = summary;

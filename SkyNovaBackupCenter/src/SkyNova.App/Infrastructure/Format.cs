@@ -6,6 +6,8 @@ public static class Format
     public const string Dash = "—";
     private static CultureInfo C => LocalizationService.CurrentCulture;
 
+    public static string Bytes(long bytes) => Bytes((double)bytes);
+    public static string Bytes(int bytes) => Bytes((double)bytes);
     public static string Bytes(long? bytes) => bytes is null ? Dash : Bytes((double)bytes.Value);
 
     public static string Bytes(double bytes)

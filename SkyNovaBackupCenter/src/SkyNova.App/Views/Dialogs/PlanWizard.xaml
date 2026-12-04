@@ -319,13 +319,8 @@
                                                     <CheckBox Content="{DynamicResource Wizard.IncludeSystem}" IsChecked="{Binding IncludeSystemDatabases}" Margin="0,0,16,4" />
                                                     <CheckBox Content="{DynamicResource Wizard.AutoIncludeNew}" IsChecked="{Binding AutoIncludeNew}" Margin="0,0,16,4" />
                                                 </WrapPanel>
-                                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,6">
-                                                    <TextBlock.Text>
-                                                        <MultiBinding StringFormat="{}{0}">
-                                                            <Binding Path="ExplicitSelection" Converter="{StaticResource BoolText}" ConverterParameter="Wizard.PickIncluded|Wizard.PickExcluded" />
-                                                        </MultiBinding>
-                                                    </TextBlock.Text>
-                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,6"
+                                                           Text="{Binding ExplicitSelection, Converter={StaticResource BoolText}, ConverterParameter=Wizard.PickIncluded|Wizard.PickExcluded}" />
                                                 <ItemsControl ItemsSource="{Binding Databases}" MaxHeight="240">
                                                     <ItemsControl.Template>
                                                         <ControlTemplate TargetType="ItemsControl">
@@ -337,11 +332,11 @@
                                                         <DataTemplate>
                                                             <Grid Margin="0,2">
                                                                 <CheckBox IsChecked="{Binding IsIncluded}"
-                                                                          Visibility="{Binding DataContext.ExplicitSelection, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=2}, Converter={StaticResource BoolToVis}}">
+                                                                          Visibility="{Binding DataContext.ExplicitSelection, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}">
                                                                     <TextBlock><Run Text="{Binding Name, Mode=OneWay}" /> <Run Text="{Binding SizeBytes, Mode=OneWay, Converter={StaticResource ByteSize}}" Foreground="{DynamicResource Brush.TextSecondary}" /></TextBlock>
                                                                 </CheckBox>
                                                                 <CheckBox IsChecked="{Binding IsExcluded}"
-                                                                          Visibility="{Binding DataContext.AllUserDatabases, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=2}, Converter={StaticResource BoolToVis}}">
+                                                                          Visibility="{Binding DataContext.AllUserDatabases, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}">
                                                                     <TextBlock><Run Text="{Binding Name, Mode=OneWay}" /> <Run Text="{DynamicResource Wizard.ExcludeSuffix}" Foreground="{DynamicResource Brush.TextSecondary}" /></TextBlock>
                                                                 </CheckBox>
                                                             </Grid>

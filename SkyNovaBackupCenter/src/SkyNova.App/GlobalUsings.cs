@@ -7,3 +7,4 @@ global using SkyNova.App.Services;
 global using SkyNova.Core.Model;
 global using SkyNova.Ipc.Contracts;
 global using SkyNova.Core.Abstractions;
+global using System.IO;

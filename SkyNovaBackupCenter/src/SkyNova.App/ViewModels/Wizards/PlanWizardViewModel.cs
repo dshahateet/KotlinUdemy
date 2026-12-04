@@ -2,6 +2,8 @@ using SkyNova.App.ViewModels.Dialogs;
 using SkyNova.Core.Naming;
 using NamingTemplate = SkyNova.Core.Naming.FileNameTemplate;
 
+using Fmt = SkyNova.App.Infrastructure.Format;
+
 namespace SkyNova.App.ViewModels.Wizards;
 
 public sealed record PlanPreset(string Key, string Title, string Description);
@@ -127,7 +129,7 @@ public sealed partial class PlanWizardViewModel : DialogViewModel
                 AddRule(new ScheduleRule { Kind = ScheduleKind.EveryMinutes, BackupType = BackupType.Log, CopyOnly = false, Interval = 30, TimesOfDay = new() });
                 break;
             case "weekly":
-                var wf = R(ScheduleKind.Weekly, BackupType.Full, true, new TimeOnly(2, 0));
+                var wf = R(ScheduleKind.Weekly, BackupType.Full, false, new TimeOnly(2, 0)); // differential base must be a non-copy-only full
                 wf.DaysOfWeek.Add(DayOfWeek.Friday);
                 AddRule(wf);
                 var dd = R(ScheduleKind.Daily, BackupType.Differential, false, new TimeOnly(2, 0));
@@ -255,7 +257,7 @@ public sealed partial class PlanWizardViewModel : DialogViewModel
             RetentionPreview.Clear();
             foreach (var r in rows.OrderBy(r => r.Keep).ThenByDescending(r => r.EndUtc)) RetentionPreview.Add(r);
             var del = rows.Where(r => !r.Keep).ToList();
-            RetentionSummary = Loc.F("Retention.PreviewSummary", rows.Count - del.Count, del.Count, Format.Bytes(del.Sum(r => r.SizeBytes)));
+            RetentionSummary = Loc.F("Retention.PreviewSummary", rows.Count - del.Count, del.Count, Fmt.Bytes(del.Sum(r => r.SizeBytes)));
             RetentionPreviewLoaded = true;
         }
         catch (Exception ex) { StepError = ErrorText.From(ErrorText.Unwrap(ex)); }
@@ -325,7 +327,7 @@ public sealed partial class PlanWizardViewModel : DialogViewModel
         void Add(string key, string value) => ReviewItems.Add(new LabelValue(Loc.T(key), value));
         Add("Plans.Name", p.Name);
         Add("Wizard.Step.Servers", string.Join(", ", SelectedServers.Select(s => s.Name)));
-        Add("Wizard.Review.Databases", Format.Number(DatabaseCount));
+        Add("Wizard.Review.Databases", Fmt.Number(DatabaseCount));
         Add("Wizard.Step.Schedules", string.Join("\n", p.Schedules.Select(ScheduleText.Describe)));
         Add("Wizard.Step.Compression", $"{Loc.Enum(p.Compression.Format)} · {Loc.Enum(p.Compression.Level)}" + (p.Compression.UseNativeCompression ? " · " + Loc.T("Compression.NativeOn") : ""));
         Add("Wizard.Step.Encryption", p.Encryption.EncryptArchive ? Loc.T("Common.Enabled") : Loc.T("Common.Disabled"));
@@ -333,7 +335,7 @@ public sealed partial class PlanWizardViewModel : DialogViewModel
         Add("Wizard.Step.Transfer", $"{Loc.Enum(p.TransferMode)} · " + Loc.F("Wizard.Review.Retries", p.Retry.MaxAttempts));
         Add("Wizard.Step.Retention", p.Retention.Enabled ? DescribeRetention(p.Retention) : Loc.T("Retention.KeepAll"));
         Add("Wizard.Step.Naming", NamingPreview);
-        Add("Advanced.Rpo", p.RpoOverride is { } rpo ? Format.Duration(rpo) : Loc.T("Advanced.RpoDefault"));
+        Add("Advanced.Rpo", p.RpoOverride is { } rpo ? Fmt.Duration(rpo) : Loc.T("Advanced.RpoDefault"));
         Add("Advanced.MissedRun", Loc.Enum(p.MissedRunPolicy));
         if (RequiresChainAck) Add("Wizard.Review.ChainImpact", Loc.T(ChainImpactAcknowledged ? "Wizard.Review.Acknowledged" : "Wizard.Review.NotAcknowledged"));
         await Task.CompletedTask;
@@ -400,7 +402,7 @@ public sealed partial class PlanWizardViewModel : DialogViewModel
         RetentionEnabled = r0.Enabled; KeepLastCount = r0.KeepLastCount; KeepLastDays = r0.KeepLastDays; KeepDaily = r0.KeepDaily;
         KeepWeekly = r0.KeepWeekly; KeepMonthly = r0.KeepMonthly; KeepYearly = r0.KeepYearly;
         MinimumFreeGb = r0.MinimumFreeBytes is { } mf ? mf / 1073741824.0 : null;
-        RetentionApprovedText = r0.ApprovedUtc is { } at ? Loc.F("Retention.ApprovedBy", r0.ApprovedBy ?? Format.Dash, Format.DateTime(at)) : null;
+        RetentionApprovedText = r0.ApprovedUtc is { } at ? Loc.F("Retention.ApprovedBy", r0.ApprovedBy ?? Fmt.Dash, Fmt.DateTime(at)) : null;
         var v = p.Verification;
         BackupWithChecksum = v.BackupWithChecksum; RestoreVerifyOnly = v.RestoreVerifyOnly; VerifyArchive = v.VerifyArchiveByDecompression;
         VerifyDestinations = v.VerifyDestinations; DownloadVerifyCloud = v.DownloadVerifyCloudWithoutChecksum;

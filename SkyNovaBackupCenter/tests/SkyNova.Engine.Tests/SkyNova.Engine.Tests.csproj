@@ -4,6 +4,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     <RootNamespace>SkyNova.Engine.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>

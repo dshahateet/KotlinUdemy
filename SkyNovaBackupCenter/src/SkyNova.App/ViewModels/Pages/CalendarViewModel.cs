@@ -2,7 +2,7 @@ namespace SkyNova.App.ViewModels.Pages;
 
 public sealed class CalendarEntry(ScheduleOccurrence o)
 {
-    public ScheduleOccurrence Occurrence { get; } = o;
+    public ScheduleOccurrence Occurrence => o;
     public DateTime Local => o.WhenUtc.ToLocalTime().DateTime;
     public string Time => Local.ToString("t", LocalizationService.CurrentCulture);
     public string PlanName => o.PlanName;
@@ -114,8 +114,8 @@ public sealed partial class CalendarViewModel : PageViewModel
         var keep = _pendingPlan ?? PlanFilter;
         _pendingPlan = null;
         PlanOptions = opts;
-        if (keep is not null && opts.Any(o => o.Value == keep)) _planFilter = keep;
-        else _planFilter = null;
+        if (keep is not null && opts.Any(o => o.Value == keep)) PlanFilter = keep;
+        else PlanFilter = null;
         OnPropertyChanged(nameof(PlanFilter));
 
         var fromUtc = new DateTimeOffset(start, TimeZoneInfo.Local.GetUtcOffset(start)).ToUniversalTime();

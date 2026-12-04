@@ -4,7 +4,7 @@ namespace SkyNova.App.ViewModels.Pages;
 
 public sealed class DrRow(DrDatabaseStatus s)
 {
-    public DrDatabaseStatus Status { get; } = s;
+    public DrDatabaseStatus Status => s;
     public string Database => s.DatabaseName;
     public string Server => s.ServerName;
     public DateTimeOffset? LastPoint => s.LastRecoverablePointUtc;
@@ -109,7 +109,8 @@ public sealed partial class RecoveryTestingViewModel : PageViewModel
     {
         ConfigError = null;
         if (Enabled && TestServerId is null) { ConfigError = Loc.T("RecoveryTest.Err.Server"); return; }
-        if (Schedule is null || !Schedule.TryBuild(out var rule, out var err)) { ConfigError = err ?? Loc.T("Schedule.Invalid"); return; }
+        ScheduleRule? rule = null; string? err = null;
+        if (Schedule is null || !Schedule.TryBuild(out rule, out err) || rule is null) { ConfigError = err ?? Loc.T("Schedule.Invalid"); return; }
         var cfg = new RestoreTestConfig
         {
             Enabled = Enabled, TestServerId = TestServerId, Schedule = rule!,

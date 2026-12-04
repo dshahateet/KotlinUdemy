@@ -107,7 +107,7 @@ public sealed partial class DatabasesViewModel : PageViewModel
     {
         if (_suppressReload) return;
         var q = SearchText.Trim();
-        var selectedKey = Selected is null ? null : (Selected.ServerId, Selected.Name);
+        (Guid ServerId, string Name)? selectedKey = Selected is null ? null : (Selected.ServerId, Selected.Name);
         Items.Clear();
         foreach (var d in _all)
         {

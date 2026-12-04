@@ -58,7 +58,7 @@ public sealed partial class ReportsViewModel : PageViewModel
             {
                 Kind = SelectedKind.Kind,
                 FromUtc = FromDate is { } f ? new DateTimeOffset(f.Date) : null,
-                ToUtc = ToDate is { } t ? new DateTimeOffset(t.Date.AddDays(1)) : null,
+                ToUtc = ToDate is { } td ? new DateTimeOffset(td.Date.AddDays(1)) : null,
                 ServerId = ServerId,
                 DatabaseName = string.IsNullOrWhiteSpace(DatabaseName) ? null : DatabaseName.Trim(),
             });

@@ -4,7 +4,7 @@ namespace SkyNova.App.ViewModels.Pages;
 
 public sealed class FeedItem(NotificationMessage m)
 {
-    public NotificationMessage Message { get; } = m;
+    public NotificationMessage Message => m;
     public Severity Severity => m.Severity;
     public string Title => m.Title;
     public string Body => m.Body;
@@ -17,7 +17,7 @@ public sealed class FeedItem(NotificationMessage m)
 
 public sealed class ChannelItem(NotificationChannel c)
 {
-    public NotificationChannel Channel { get; } = c;
+    public NotificationChannel Channel => c;
     public Guid Id => c.Id;
     public string Name => c.Name;
     public NotificationChannelKind Kind => c.Kind;

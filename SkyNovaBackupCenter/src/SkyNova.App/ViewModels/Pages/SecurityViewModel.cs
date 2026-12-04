@@ -135,7 +135,7 @@ public sealed partial class SecurityViewModel : PageViewModel
         if (save.ShowDialog() != true) return;
         var pass = new PassphraseDialogViewModel(Loc.T("Security.ExportKit"), Loc.T("Security.KitPassphraseHint"), requireConfirmation: true);
         if (!await S.Dialogs.ShowAsync(pass)) return;
-        var phrase = pass.Passphrase;
+        var phrase = pass.Passphrase ?? "";
         pass.Passphrase = "";
         if (await RunAsync(() => Api.ExportRecoveryKitAsync(save.FileName, phrase), "Security.KitExported")) await RefreshAsync();
     }
@@ -147,7 +147,7 @@ public sealed partial class SecurityViewModel : PageViewModel
         if (open.ShowDialog() != true) return;
         var pass = new PassphraseDialogViewModel(Loc.T("Security.ImportKit"), Loc.T("Security.KitImportHint"), requireConfirmation: false);
         if (!await S.Dialogs.ShowAsync(pass)) return;
-        var phrase = pass.Passphrase;
+        var phrase = pass.Passphrase ?? "";
         pass.Passphrase = "";
         int count = 0;
         if (await RunAsync(async () => count = await Api.ImportRecoveryKitAsync(open.FileName, phrase)))
@@ -168,7 +168,7 @@ public sealed partial class SecurityViewModel : PageViewModel
         if (save.ShowDialog() != true) return;
         var pass = new PassphraseDialogViewModel(Loc.T("Security.ExportConfig"), Loc.T("Security.ConfigPassphraseHint"), requireConfirmation: true);
         if (!await S.Dialogs.ShowAsync(pass)) return;
-        var phrase = pass.Passphrase;
+        var phrase = pass.Passphrase ?? "";
         pass.Passphrase = "";
         await RunAsync(() => Api.ExportConfigurationAsync(save.FileName, phrase), "Security.ConfigExported");
     }
@@ -182,7 +182,7 @@ public sealed partial class SecurityViewModel : PageViewModel
         if (!await ConfirmAsync("Security.ImportConfig", Loc.T("Security.ImportConfigBody"), danger: true, typed: confirmWord, confirmKey: "Security.ImportConfig")) return;
         var pass = new PassphraseDialogViewModel(Loc.T("Security.ImportConfig"), Loc.T("Security.ConfigImportHint"), requireConfirmation: false);
         if (!await S.Dialogs.ShowAsync(pass)) return;
-        var phrase = pass.Passphrase;
+        var phrase = pass.Passphrase ?? "";
         pass.Passphrase = "";
         if (await RunAsync(() => Api.ImportConfigurationAsync(open.FileName, phrase), "Security.ConfigImported")) await RefreshAsync();
     }

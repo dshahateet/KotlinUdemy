@@ -4,7 +4,7 @@ namespace SkyNova.App.ViewModels.Pages;
 
 public sealed class CatalogItem(BackupRecord r)
 {
-    public BackupRecord Record { get; } = r;
+    public BackupRecord Record => r;
     public Guid Id => r.Id;
     public string DatabaseName => r.DatabaseName;
     public string ServerName => string.IsNullOrEmpty(r.InstanceName) ? r.ServerName : $"{r.ServerName}\\{r.InstanceName}";
