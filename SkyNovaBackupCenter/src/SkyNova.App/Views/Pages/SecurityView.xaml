@@ -1,0 +1,115 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.SecurityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Security.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{DynamicResource Security.Subheading}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="{DynamicResource Common.Refresh}" c:Assist.Glyph="&#xE72C;" Command="{Binding RefreshCommand}" />
+        </Grid>
+        <c:PageStateHost>
+            <Grid>
+                <Border Style="{StaticResource InfoBar.Warning}" VerticalAlignment="Top" Visibility="{Binding AccessMessage, Converter={StaticResource HasValueToVis}}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE72E;" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding AccessMessage}" Style="{StaticResource Text.Wrap}" />
+                    </DockPanel>
+                </Border>
+                <TabControl Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}">
+                    <TabItem Header="{DynamicResource Security.TabUsers}">
+                        <DockPanel Margin="0,12,0,0">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{DynamicResource Security.AddUser}" c:Assist.Glyph="&#xE710;" Command="{Binding AddUserCommand}" />
+                                <TextBlock Text="{DynamicResource Security.UsersHint}" Style="{StaticResource Text.SecondaryWrap}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <Border Style="{StaticResource Card.Flat}">
+                                <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}" Margin="4">
+                                    <DataGrid.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="{DynamicResource Common.Edit}" c:Assist.Glyph="&#xE70F;" Command="{Binding EditUserCommand}" />
+                                            <MenuItem Header="{DynamicResource Common.Delete}" c:Assist.Glyph="&#xE74D;" Style="{StaticResource MenuItem.Danger}" Command="{Binding DeleteUserCommand}" />
+                                        </ContextMenu>
+                                    </DataGrid.ContextMenu>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{DynamicResource Security.Account}" Binding="{Binding AccountName}" Width="320" />
+                                        <DataGridTextColumn Header="{DynamicResource Security.Role}" Binding="{Binding Role, Converter={StaticResource EnumText}}" Width="200" />
+                                        <DataGridTextColumn Header="{DynamicResource Col.Created}" Binding="{Binding CreatedUtc, Converter={StaticResource DateTime}}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="{DynamicResource Security.TabAudit}">
+                        <DockPanel Margin="0,12,0,0">
+                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <TextBox Style="{StaticResource TextBox.Search}" Width="240" Margin="0,0,8,6" c:Assist.Placeholder="{DynamicResource Common.Search}"
+                                         Text="{Binding AuditSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+                                <DatePicker Width="140" Margin="0,0,8,6" SelectedDate="{Binding AuditFrom}" />
+                                <DatePicker Width="140" Margin="0,0,8,6" SelectedDate="{Binding AuditTo}" />
+                                <Button Content="{DynamicResource Common.Refresh}" c:Assist.Glyph="&#xE72C;" Command="{Binding ReloadAuditCommand}" Margin="0,0,8,6" />
+                                <Button Content="{DynamicResource Security.VerifyChain}" c:Assist.Glyph="&#xEA18;" Command="{Binding VerifyChainCommand}" Margin="0,0,8,6" />
+                                <c:StatusPill Status="{Binding ChainTone}" Text="{Binding ChainStatus}" VerticalAlignment="Center" Margin="0,0,0,6"
+                                              Visibility="{Binding ChainStatus, Converter={StaticResource HasValueToVis}}" />
+                            </WrapPanel>
+                            <Border Style="{StaticResource Card.Flat}">
+                                <DataGrid ItemsSource="{Binding Audit}" Margin="4">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="#" Binding="{Binding Id}" />
+                                        <DataGridTextColumn Header="{DynamicResource Col.Time}" Binding="{Binding TimestampUtc, Converter={StaticResource DateTime}}" SortMemberPath="TimestampUtc" />
+                                        <DataGridTextColumn Header="{DynamicResource Security.User}" Binding="{Binding User}" Width="160" />
+                                        <DataGridTextColumn Header="{DynamicResource Security.Action}" Binding="{Binding Action}" Width="160" />
+                                        <DataGridTextColumn Header="{DynamicResource Security.Target}" Binding="{Binding Target}" Width="160" />
+                                        <DataGridTemplateColumn Header="{DynamicResource Col.Result}">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate><c:StatusPill Status="{Binding Success}" /></DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="{DynamicResource Security.Detail}" Binding="{Binding Detail}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem Header="{DynamicResource Security.TabKeys}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,12,0,0">
+                                <Border Style="{StaticResource InfoBar.Warning}" Margin="0,0,0,12">
+                                    <TextBlock Text="{DynamicResource Security.KeysWarning}" Style="{StaticResource Text.Wrap}" />
+                                </Border>
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Security.CreateKey}" c:Assist.Glyph="&#xE8D7;" Command="{Binding CreateKeyCommand}" Margin="0,0,8,6" />
+                                    <Button Content="{DynamicResource Security.ExportKit}" c:Assist.Glyph="&#xE896;" Command="{Binding ExportKitCommand}" Margin="0,0,8,6" />
+                                    <Button Content="{DynamicResource Security.ImportKit}" c:Assist.Glyph="&#xE898;" Command="{Binding ImportKitCommand}" Margin="0,0,8,6" />
+                                </WrapPanel>
+                                <Border Style="{StaticResource Card.Flat}">
+                                    <DataGrid ItemsSource="{Binding Keys}" Margin="4" MinHeight="120">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource Col.Name}" Binding="{Binding Name}" Width="200" />
+                                            <DataGridTextColumn Header="{DynamicResource Security.KeyId}" Binding="{Binding KeyId}" FontFamily="Consolas" Width="200" />
+                                            <DataGridTextColumn Header="{DynamicResource Security.Fingerprint}" Binding="{Binding Fingerprint}" FontFamily="Consolas" Width="*" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.Created}" Binding="{Binding CreatedUtc, Converter={StaticResource DateTime}}" />
+                                            <DataGridTemplateColumn Header="{DynamicResource Security.KitExported}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate><c:StatusPill Status="{Binding RecoveryKitExported}" Text="{Binding RecoveryKitExported, Converter={StaticResource BoolText}}" /></DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                                <TextBlock Text="{DynamicResource Security.ConfigDr}" Style="{StaticResource SectionHeader}" Margin="0,24,0,6" />
+                                <TextBlock Text="{DynamicResource Security.ConfigDrHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,10" />
+                                <WrapPanel>
+                                    <Button Content="{DynamicResource Security.ExportConfig}" c:Assist.Glyph="&#xE896;" Command="{Binding ExportConfigCommand}" Margin="0,0,8,6" />
+                                    <Button Style="{StaticResource Button.Danger}" Content="{DynamicResource Security.ImportConfig}" c:Assist.Glyph="&#xE898;" Command="{Binding ImportConfigCommand}" Margin="0,0,8,6" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>

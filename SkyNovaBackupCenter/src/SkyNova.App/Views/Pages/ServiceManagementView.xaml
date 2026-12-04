@@ -1,0 +1,101 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.ServiceManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource ServiceMgmt.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{DynamicResource ServiceMgmt.Subheading}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="{DynamicResource Common.Refresh}" c:Assist.Glyph="&#xE72C;" Command="{Binding RefreshCommand}" />
+        </Grid>
+        <c:PageStateHost>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource ServiceMgmt.WindowsService}" Style="{StaticResource Text.Subtitle}" Margin="0,0,0,12" />
+                                <DockPanel Margin="0,0,0,12">
+                                    <c:StatusPill DockPanel.Dock="Right" Status="{Binding StateTone}" Text="{Binding StateText}" VerticalAlignment="Center" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding State.DisplayName, TargetNullValue=—}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding ServiceName}" Style="{StaticResource Text.Caption}" FontFamily="{DynamicResource Font.Mono}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,12">
+                                    <Run Text="{DynamicResource ServiceMgmt.StartTypeLabel}" /> <Run Text="{Binding StartTypeText, Mode=OneWay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource ServiceMgmt.start}" c:Assist.Glyph="&#xE768;" Command="{Binding StartCommand}"
+                                            IsEnabled="{Binding IsRunning, Converter={StaticResource InvBool}}" Margin="0,0,8,8" />
+                                    <Button Content="{DynamicResource ServiceMgmt.restart}" c:Assist.Glyph="&#xE72C;" Command="{Binding RestartCommand}" IsEnabled="{Binding IsRunning}" Margin="0,0,8,8" />
+                                    <Button Style="{StaticResource Button.Danger}" Content="{DynamicResource ServiceMgmt.stop}" c:Assist.Glyph="&#xE71A;" Command="{Binding StopCommand}" IsEnabled="{Binding IsRunning}" Margin="0,0,8,8" />
+                                    <Button Style="{StaticResource Button.Subtle}" Content="{DynamicResource ServiceMgmt.OpenConsole}" c:Assist.Glyph="&#xE8A7;" Command="{Binding OpenServicesConsoleCommand}" Margin="0,0,8,8" />
+                                </WrapPanel>
+                                <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{DynamicResource ServiceMgmt.AdminHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource ServiceMgmt.Connection}" Style="{StaticResource Text.Subtitle}" Margin="0,0,0,12" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <c:StatusPill DockPanel.Dock="Right" Status="{Binding Gateway.IsConnected}"
+                                                  Text="{Binding Gateway.IsConnected, Converter={StaticResource BoolText}, ConverterParameter=Service.Connected|Service.Disconnected}" />
+                                    <TextBlock Text="{Binding PipeName}" FontFamily="{DynamicResource Font.Mono}" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,0,0,4" Visibility="{Binding Gateway.Caller, Converter={StaticResource HasValueToVis}}">
+                                    <Run Text="{DynamicResource ServiceMgmt.SignedInAs}" /> <Run Text="{Binding Gateway.Caller.AccountName, Mode=OneWay}" FontWeight="SemiBold" />
+                                    (<Run Text="{Binding Gateway.Caller.Role, Mode=OneWay, Converter={StaticResource EnumText}}" />)
+                                </TextBlock>
+                                <TextBlock Text="{Binding StatusError}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           Visibility="{Binding StatusError, Converter={StaticResource HasValueToVis}}" />
+                                <Button Content="{DynamicResource ServiceMgmt.Reconnect}" c:Assist.Glyph="&#xE895;" Command="{Binding ReconnectCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding Status, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource ServiceMgmt.Details}" Style="{StaticResource Text.Subtitle}" Margin="0,0,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="200" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                <TextBlock Text="{DynamicResource Service.Version}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Column="1" Text="{Binding Status.Version}" Margin="0,4" />
+                                <TextBlock Grid.Row="1" Text="{DynamicResource Service.Machine}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Status.MachineName}" Margin="0,4" />
+                                <TextBlock Grid.Row="2" Text="{DynamicResource Service.Account}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Status.ServiceAccount}" Margin="0,4" />
+                                <TextBlock Grid.Row="3" Text="{DynamicResource Service.Started}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Status.StartedUtc, Converter={StaticResource DateTime}, ConverterParameter=long}" Margin="0,4" />
+                                <TextBlock Grid.Row="4" Text="{DynamicResource Service.Scheduler}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Margin="0,4">
+                                    <Run Text="{Binding Status.SchedulerHealthy, Mode=OneWay, Converter={StaticResource BoolText}, ConverterParameter=Service.Healthy|Service.Unhealthy}" /> ·
+                                    <Run Text="{Binding Status.SchedulerLastTickUtc, Mode=OneWay, Converter={StaticResource RelTime}}" />
+                                </TextBlock>
+                                <TextBlock Grid.Row="5" Text="{DynamicResource Service.DataDirectory}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Status.DataDirectory}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,4" />
+                                <Button Grid.Row="5" Grid.Column="2" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Status.DataDirectory}" />
+                                <TextBlock Grid.Row="6" Text="{DynamicResource Service.Staging}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="6" Grid.Column="1" Margin="0,4">
+                                    <Run Text="{Binding Status.StagingFolder, Mode=OneWay}" /> · <Run Text="{Binding Status.StagingFreeBytes, Mode=OneWay, Converter={StaticResource ByteSize}}" />
+                                </TextBlock>
+                                <Button Grid.Row="6" Grid.Column="2" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Open}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Status.StagingFolder}" />
+                                <TextBlock Grid.Row="7" Text="{DynamicResource Service.Logs}" Style="{StaticResource Text.Secondary}" Margin="0,4" />
+                                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Status.LogDirectory}" FlowDirection="LeftToRight" HorizontalAlignment="Left" Margin="0,4" />
+                                <Button Grid.Row="7" Grid.Column="2" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Service.OpenLogs}" Command="{Binding OpenFolderCommand}" CommandParameter="{Binding Status.LogDirectory}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>

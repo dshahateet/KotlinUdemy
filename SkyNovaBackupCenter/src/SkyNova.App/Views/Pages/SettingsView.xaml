@@ -1,0 +1,187 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="NumBox" TargetType="TextBox" BasedOn="{StaticResource TextBox.Ltr}">
+            <Setter Property="Width" Value="140" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Settings.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{DynamicResource Settings.Subheading}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+        </Grid>
+        <c:PageStateHost>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+                    <!-- Appearance -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Appearance}" Style="{StaticResource Text.Subtitle}" Margin="0,0,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Settings.Language}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding Languages}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Language}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource Settings.Theme}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Theme}" />
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="{DynamicResource Settings.ReopenFirstRun}" c:Assist.Glyph="&#xE945;" Command="{Binding ReopenFirstRunCommand}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Engine -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{DynamicResource Common.Save}" c:Assist.Glyph="&#xE74E;"
+                                        Command="{Binding SaveEngineCommand}" IsEnabled="{Binding EngineAvailable}" />
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource Settings.Engine}" Style="{StaticResource Text.Subtitle}" />
+                                    <TextBlock Text="{DynamicResource Settings.EngineHint}" Style="{StaticResource Text.SecondaryWrap}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <Border Style="{StaticResource InfoBar.Warning}" Margin="0,0,0,12" Visibility="{Binding EngineError, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="{Binding EngineError}" Style="{StaticResource Text.Wrap}" />
+                            </Border>
+                            <Border Style="{StaticResource InfoBar.Danger}" Margin="0,0,0,12" Visibility="{Binding ValidationError, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="{Binding ValidationError}" Style="{StaticResource Text.Wrap}" />
+                            </Border>
+                            <StackPanel IsEnabled="{Binding EngineAvailable}">
+                                <TextBlock Text="{DynamicResource Settings.Staging}" Style="{StaticResource SectionHeader}" Margin="0,0,0,8" />
+                                <StackPanel Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Settings.StagingFolder}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding StagingFolder, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="{DynamicResource Settings.StagingFolderHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <UniformGrid Columns="3">
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.StagingLimit}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding StagingLimitGb, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.StagingMinFree}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding StagingMinFreeGb, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.StagingFactor}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding StagingSpaceFactor, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="{DynamicResource Settings.Concurrency}" Style="{StaticResource SectionHeader}" />
+                                <UniformGrid Columns="4">
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.MaxBackups}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding MaxConcurrentBackups, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.MaxPerServer}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding MaxConcurrentBackupsPerServer, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.MaxCompressions}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding MaxConcurrentCompressions, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.MaxTransfers}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding MaxConcurrentTransfers, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="{DynamicResource Settings.Resources}" Style="{StaticResource SectionHeader}" />
+                                <UniformGrid Columns="3">
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Compression.MaxThreads}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding CompressionThreads, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Compression.MaxMemory}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding CompressionMaxMemoryMb, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.Bandwidth}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding GlobalBandwidthKBps, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="{DynamicResource Compression.ZeroAuto}" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                                <CheckBox Content="{DynamicResource Compression.LowPriority}" IsChecked="{Binding LowPriorityCompression}" Margin="0,0,0,8" />
+                                <TextBlock Text="{DynamicResource Settings.Timing}" Style="{StaticResource SectionHeader}" />
+                                <UniformGrid Columns="3">
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.SchedulerTick}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding SchedulerTickSeconds, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.HealthProbe}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding HealthProbeMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.Discovery}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding DiscoveryMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.DefaultRpo}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding DefaultRpoHours, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.DefaultRto}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding DefaultRtoHours, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                    <StackPanel Style="{StaticResource FormRow}">
+                                        <TextBlock Text="{DynamicResource Settings.KeepHistory}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource NumBox}" Text="{Binding KeepJobHistoryDays, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <CheckBox Content="{DynamicResource Settings.DeleteStaged}" IsChecked="{Binding DeleteStagedArtifacts}" Margin="0,4,0,8" />
+                                <CheckBox Content="{DynamicResource Settings.KeepLocalBak}" IsChecked="{Binding KeepLocalBak}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- About -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Border DockPanel.Dock="Left" Width="48" Height="48" CornerRadius="10" Background="{DynamicResource Brush.BrandGradient}" Margin="0,0,14,0">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource App.Name}" Style="{StaticResource Text.Subtitle}" />
+                                    <TextBlock Style="{StaticResource Text.Secondary}"><Run Text="{DynamicResource Settings.Version}" /> <Run Text="{Binding Version, Mode=OneWay}" /> · <Run Text="{Binding Runtime, Mode=OneWay}" /></TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Open}" Command="{Binding OpenPathCommand}" CommandParameter="{Binding PreferencesPath}" />
+                                <TextBlock VerticalAlignment="Center"><Run Text="{DynamicResource Settings.PrefsFile}" Foreground="{DynamicResource Brush.TextSecondary}" /> <Run Text="{Binding PreferencesPath, Mode=OneWay}" /></TextBlock>
+                            </DockPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Open}" Command="{Binding OpenPathCommand}" CommandParameter="{Binding LogsPath}" />
+                                <TextBlock VerticalAlignment="Center"><Run Text="{DynamicResource Settings.LogsFolder}" Foreground="{DynamicResource Brush.TextSecondary}" /> <Run Text="{Binding LogsPath, Mode=OneWay}" /></TextBlock>
+                            </DockPanel>
+                            <TextBlock Text="{DynamicResource Settings.ThirdParty}" Style="{StaticResource SectionHeader}" />
+                            <ItemsControl ItemsSource="{Binding Components}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="{Binding Url}" FlowDirection="LeftToRight"
+                                                    Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}" />
+                                            <TextBlock VerticalAlignment="Center"><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /> · <Run Text="{Binding License, Mode=OneWay}" /></TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Content="{DynamicResource Settings.OpenNotices}" c:Assist.Glyph="&#xE8A7;" Command="{Binding OpenPathCommand}" CommandParameter="{Binding NoticesPath}"
+                                    Visibility="{Binding HasNotices, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>

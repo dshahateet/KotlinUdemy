@@ -121,6 +121,82 @@
         </Border>
     </DataTemplate>
 
+    <DataTemplate x:Key="ScheduleRuleEditorCompact" DataType="{x:Type w:ScheduleRuleItem}">
+        <Border Style="{StaticResource Panel.Subtle}" Padding="12" Margin="0,0,0,4">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Schedule.Frequency}" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding Kinds}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Kind}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Schedule.BackupType}" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding Types}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding BackupType}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{DynamicResource Schedule.Label}" Style="{StaticResource Text.Label}" />
+                        <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox Content="{DynamicResource BackupNow.CopyOnly}" IsChecked="{Binding CopyOnly}" IsEnabled="{Binding CopyOnlyApplies}" Margin="0,10,0,0" />
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding UsesTimes, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Schedule.Times}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding TimesText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="01:00, 13:00" />
+                </StackPanel>
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding UsesDaysOfMonth, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Schedule.DaysOfMonth}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding DaysOfMonthText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="1, 15, 0" />
+                    <TextBlock Text="{DynamicResource Schedule.DaysOfMonthHint}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                </StackPanel>
+                <Grid Margin="0,10,0,0" Visibility="{Binding UsesInterval, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Schedule.Interval}" Style="{StaticResource Text.Label}" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding Interval, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Schedule.WindowStart}" Style="{StaticResource Text.Label}" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding WindowStartText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="08:00" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{DynamicResource Schedule.WindowEnd}" Style="{StaticResource Text.Label}" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding WindowEndText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="20:00" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding UsesDays, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Schedule.Days}" Style="{StaticResource Text.Label}" />
+                    <ItemsControl ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><ToggleButton Content="{Binding Text}" IsChecked="{Binding IsSelected}" Margin="0,0,6,6" MinWidth="48" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Schedule.StartDate}" Style="{StaticResource Text.Label}" />
+                        <DatePicker SelectedDate="{Binding StartDate}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Schedule.EndDate}" Style="{StaticResource Text.Label}" />
+                        <DatePicker SelectedDate="{Binding EndDate}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type w:PlanWizardViewModel}">
         <DockPanel Height="640">
             <!-- Footer -->

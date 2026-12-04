@@ -1,0 +1,113 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.DiagnosticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Diag.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{DynamicResource Diag.Subheading}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="{DynamicResource Diag.OpenUiLogs}" c:Assist.Glyph="&#xE838;" Command="{Binding OpenUiLogsCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource Diag.Export}" c:Assist.Glyph="&#xE896;" Command="{Binding ExportPackageCommand}" Margin="0,0,8,0" />
+                <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Diag.Run}" c:Assist.Glyph="&#xE768;" Command="{Binding RunChecksCommand}" />
+            </StackPanel>
+        </Grid>
+        <c:PageStateHost>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <UniformGrid Columns="4">
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.Version}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding Status.Version}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.Machine}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding Status.MachineName}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.Started}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding Status.StartedUtc, Converter={StaticResource RelTime}}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.Scheduler}" Style="{StaticResource Text.Caption}" />
+                                <c:StatusPill Status="{Binding Status.SchedulerHealthy}" HorizontalAlignment="Left" Text="{Binding Status.SchedulerHealthy, Converter={StaticResource BoolText}, ConverterParameter=Service.Healthy|Service.Unhealthy}" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.Queue}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock FontWeight="SemiBold"><Run Text="{Binding Status.RunningJobs, Mode=OneWay}" /> / <Run Text="{Binding Status.QueuedJobs, Mode=OneWay}" /></TextBlock>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.PendingTransfers}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding Status.PendingTransfers}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.StagingFree}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding Status.StagingFreeBytes, Converter={StaticResource ByteSize}}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Margin="0,0,12,8">
+                                <TextBlock Text="{DynamicResource Service.Account}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding Status.ServiceAccount}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+                    <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Margin="0,0,0,12" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    <DockPanel Margin="0,0,0,12" Visibility="{Binding LastRun, Converter={StaticResource HasValueToVis}}">
+                        <CheckBox DockPanel.Dock="Right" Content="{DynamicResource Diag.OnlyProblems}" IsChecked="{Binding OnlyProblems}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal">
+                            <c:StatusPill Status="{x:Static c:Tones.Success}" Margin="0,0,6,0" Text="{Binding Passed, StringFormat='✓ {0}'}" />
+                            <c:StatusPill Status="{x:Static c:Tones.Warning}" Margin="0,0,6,0" Text="{Binding Warnings, StringFormat='! {0}'}" />
+                            <c:StatusPill Status="{x:Static c:Tones.Danger}" Margin="0,0,12,0" Text="{Binding Errors, StringFormat='✕ {0}'}" />
+                            <TextBlock Style="{StaticResource Text.Secondary}" VerticalAlignment="Center">
+                                <Run Text="{DynamicResource Diag.LastRun}" /> <Run Text="{Binding LastRun, Mode=OneWay, Converter={StaticResource DateTime}}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel HorizontalAlignment="Center" Margin="0,40" Visibility="{Binding LastRun, Converter={StaticResource NoValueToVis}}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE9D9;" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.TextTertiary}" />
+                        <TextBlock Text="{DynamicResource Diag.NotRun}" Style="{StaticResource Text.Subtitle}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        <TextBlock Text="{DynamicResource Diag.NotRunHint}" Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                    <Expander IsExpanded="True">
+                                        <Expander.Header>
+                                            <DockPanel>
+                                                <c:StatusPill DockPanel.Dock="Right" Status="{Binding Tone}" Text="{Binding Summary}" />
+                                                <TextBlock Text="{Binding Area}" Style="{StaticResource Text.Subtitle}" FontSize="15" />
+                                            </DockPanel>
+                                        </Expander.Header>
+                                        <ItemsControl ItemsSource="{Binding Checks}" Margin="0,8,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,0,0,8">
+                                                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Margin="0,2,10,0" VerticalAlignment="Top"
+                                                                   Text="{Binding Passed, Converter={StaticResource StatusGlyph}}" Foreground="{Binding Passed, Converter={StaticResource StatusBrush}}" />
+                                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Caption}"><Run Text="{Binding DurationMs, Mode=OneWay, StringFormat='{}{0:N0}'}" /> <Run Text="{DynamicResource Unit.Ms}" /></TextBlock>
+                                                        <StackPanel>
+                                                            <TextBlock><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Target, Mode=OneWay}" Foreground="{DynamicResource Brush.TextSecondary}" /></TextBlock>
+                                                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Style="{StaticResource Text.Secondary}" />
+                                                            <ItemsControl ItemsSource="{Binding Suggestions}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate><TextBlock Text="{Binding StringFormat='→ {0}'}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Info}" /></DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>

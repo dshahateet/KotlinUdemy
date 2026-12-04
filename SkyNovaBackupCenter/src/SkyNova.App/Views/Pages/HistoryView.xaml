@@ -1,0 +1,145 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource History.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,2,0,0">
+                    <Run Text="{Binding Total, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{DynamicResource History.Jobs}" /> ·
+                    <Run Text="{Binding SucceededCount, Mode=OneWay}" Foreground="{DynamicResource Brush.Success}" FontWeight="SemiBold" /> <Run Text="{DynamicResource History.Succeeded}" /> ·
+                    <Run Text="{Binding FailedCount, Mode=OneWay}" Foreground="{DynamicResource Brush.Danger}" FontWeight="SemiBold" /> <Run Text="{DynamicResource History.Failed}" />
+                </TextBlock>
+            </StackPanel>
+            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="{DynamicResource Common.Refresh}" c:Assist.Glyph="&#xE72C;" Command="{Binding RefreshCommand}" />
+        </Grid>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBox Style="{StaticResource TextBox.Search}" Width="240" Margin="0,0,8,8" c:Assist.Placeholder="{DynamicResource History.SearchPlaceholder}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+            <ComboBox Width="200" Margin="0,0,8,8" ItemsSource="{Binding ServerOptions}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding ServerFilter}" />
+            <ComboBox Width="160" Margin="0,0,8,8" ItemsSource="{Binding StatusOptions}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding StatusFilter}" />
+            <ComboBox Width="150" Margin="0,0,8,8" ItemsSource="{Binding TypeOptions}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding TypeFilter}" />
+            <TextBlock Text="{DynamicResource Common.From}" VerticalAlignment="Center" Margin="4,0,6,8" />
+            <DatePicker Width="140" Margin="0,0,8,8" SelectedDate="{Binding FromDate}" />
+            <TextBlock Text="{DynamicResource Common.To}" VerticalAlignment="Center" Margin="4,0,6,8" />
+            <DatePicker Width="140" Margin="0,0,8,8" SelectedDate="{Binding ToDate}" />
+            <Button Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.ClearFilters}" Command="{Binding ClearFiltersCommand}" Margin="0,0,0,8" />
+        </WrapPanel>
+        <c:PageStateHost EmptyText="{DynamicResource History.EmptyTitle}" EmptyHint="{DynamicResource History.EmptyHint}" EmptyGlyph="&#xE81C;">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="380" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card.Flat}">
+                    <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Margin="4">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="{DynamicResource History.Retry}" c:Assist.Glyph="&#xE72C;" Command="{Binding RetryCommand}" />
+                                <MenuItem Header="{DynamicResource History.Restore}" c:Assist.Glyph="&#xE777;" Command="{Binding RestoreCommand}" />
+                                <MenuItem Header="{DynamicResource History.CopyError}" c:Assist.Glyph="&#xE8C8;" Command="{Binding CopyErrorCommand}" />
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="{DynamicResource Col.Status}" SortMemberPath="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate><c:StatusPill Status="{Binding Status}" ToolTip="{Binding Error}" /></DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="{DynamicResource Col.Started}" Binding="{Binding Started, Converter={StaticResource DateTime}}" SortMemberPath="Started" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Database}" Binding="{Binding DatabaseName}" Width="170" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Server}" Binding="{Binding ServerName}" Width="140" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Plan}" Binding="{Binding PlanName}" Width="140" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Type}" Binding="{Binding BackupType, Converter={StaticResource EnumText}}" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Duration}" Binding="{Binding Duration, Converter={StaticResource Duration}}" SortMemberPath="Duration" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Original}" Binding="{Binding DatabaseSize, Converter={StaticResource ByteSize}}" SortMemberPath="DatabaseSize" ElementStyle="{StaticResource Cell.Number}" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Final}" Binding="{Binding FinalSize, Converter={StaticResource ByteSize}}" SortMemberPath="FinalSize" ElementStyle="{StaticResource Cell.Number}" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Saved}" Binding="{Binding SavedPercent, Converter={StaticResource Percent}}" SortMemberPath="SavedPercent" ElementStyle="{StaticResource Cell.Number}" />
+                            <DataGridTextColumn Header="{DynamicResource Col.Algorithm}" Binding="{Binding ArchiveText}" />
+                            <DataGridTextColumn Header="{DynamicResource Col.JobId}" Binding="{Binding ShortId}" FontFamily="Consolas" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <Grid>
+                        <TextBlock Text="{DynamicResource History.SelectJob}" Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="{Binding HasSelection, Converter={StaticResource InvBoolToVis}}" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <c:StatusPill DockPanel.Dock="Right" Status="{Binding Selected.Status}" VerticalAlignment="Top" />
+                                    <TextBlock Text="{Binding Selected.DatabaseName}" Style="{StaticResource Text.Subtitle}" TextWrapping="Wrap" />
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0">
+                                    <Run Text="{Binding Selected.ServerName, Mode=OneWay}" /> · <Run Text="{Binding Selected.PlanName, Mode=OneWay}" />
+                                </TextBlock>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button Content="{DynamicResource History.Retry}" c:Assist.Glyph="&#xE72C;" Command="{Binding RetryCommand}" Margin="0,0,8,8"
+                                            Visibility="{Binding Selected.CanRetry, Converter={StaticResource BoolToVis}}" />
+                                    <Button Content="{DynamicResource History.Restore}" c:Assist.Glyph="&#xE777;" Command="{Binding RestoreCommand}" Margin="0,0,8,8" />
+                                </WrapPanel>
+                                <Border Style="{StaticResource InfoBar.Danger}" Margin="0,4,0,8" Visibility="{Binding Selected.Error, Converter={StaticResource HasValueToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Selected.Error}" Style="{StaticResource Text.Wrap}" />
+                                        <Button Style="{StaticResource Button.Link}" Content="{DynamicResource History.CopyError}" Command="{Binding CopyErrorCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Grid Margin="0,4,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="130" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                    <TextBlock Text="{DynamicResource Col.Started}" Style="{StaticResource Text.Secondary}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Selected.Started, Converter={StaticResource DateTime}, ConverterParameter=long}" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource Col.Duration}" Style="{StaticResource Text.Secondary}" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Duration, Converter={StaticResource Duration}}" />
+                                    <TextBlock Grid.Row="2" Text="{DynamicResource History.CopyOnly}" Style="{StaticResource Text.Secondary}" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Selected.CopyOnly, Converter={StaticResource BoolText}}" />
+                                    <TextBlock Grid.Row="3" Text="{DynamicResource History.Encrypted}" Style="{StaticResource Text.Secondary}" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Selected.Encrypted, Converter={StaticResource BoolText}}" />
+                                    <TextBlock Grid.Row="4" Text="{DynamicResource History.Verification}" Style="{StaticResource Text.Secondary}" />
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Selected.Verification}" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="5" Text="{DynamicResource History.Attempts}" Style="{StaticResource Text.Secondary}" />
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Selected.Attempt}" />
+                                </Grid>
+                                <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Margin="0,8" Visibility="{Binding IsLoadingDetail, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{DynamicResource Activity.Transfers}" Style="{StaticResource SectionHeader}" />
+                                <ItemsControl ItemsSource="{Binding Transfers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,0,6">
+                                                <c:StatusPill DockPanel.Dock="Right" Status="{Binding Status}" VerticalAlignment="Top" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Path}" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Role, Mode=OneWay, Converter={StaticResource EnumText}}" /> · <Run Text="{Binding Bytes, Mode=OneWay}" /></TextBlock>
+                                                    <TextBlock Text="{Binding Verification}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Visibility="{Binding Verification, Converter={StaticResource HasValueToVis}}" />
+                                                    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" Visibility="{Binding Error, Converter={StaticResource HasValueToVis}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Expander Header="{DynamicResource History.Decisions}" Margin="0,8,0,0" Visibility="{Binding Detail.Job.DecisionLog, Converter={StaticResource HasValueToVis}}">
+                                    <TextBlock Text="{Binding Detail.Job.DecisionLog}" TextWrapping="Wrap" FontFamily="{DynamicResource Font.Mono}" FontSize="12" Margin="0,6,0,0" />
+                                </Expander>
+                                <TextBlock Text="{DynamicResource Activity.Log}" Style="{StaticResource SectionHeader}" />
+                                <ItemsControl ItemsSource="{Binding Log}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,1">
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding TimestampUtc, Converter={StaticResource DateTime}, ConverterParameter=time}" Style="{StaticResource Text.Caption}" Width="70" />
+                                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" FontSize="12" Margin="0,2,6,0"
+                                                           Text="{Binding Severity, Converter={StaticResource StatusGlyph}}" Foreground="{Binding Severity, Converter={StaticResource StatusBrush}}" />
+                                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="12" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>
