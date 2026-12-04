@@ -49,6 +49,12 @@ Solution build: 0 errors.
 - **Windows named-pipe impersonation (found in the first Windows run):** the server impersonated the client right after accepting the connection. Windows refuses that until data has been read (`ERROR_CANNOT_IMPERSONATE`), so every connection was dropped ("Pipe is broken"). The caller is now identified after the first request frame, and events are sent only to identified connections.
 - **Retention test:** the test itself was wrong and was corrected to match the preview-then-approve semantics.
 
+## First Windows run (user's machine, .NET SDK 11 preview, no lab SQL Server)
+
+- The whole solution builds, the self-contained publish works, and the Inno Setup installer compiles: `SkyNova.Backup.Center.Setup.exe` (SHA-256 `77897A7E…52E3`).
+- All tests that can run without a lab SQL Server pass, including the 40 IPC tests over a real Windows named pipe, after the two pipe-identity fixes above. Tests that need a lab SQL Server, 7-Zip, zstd or gzip were skipped.
+- Install, upgrade and uninstall have not been run yet.
+
 ## Not tested in this environment
 
 The CI host is Linux. The following must be tested on Windows before the product is approved for production:
