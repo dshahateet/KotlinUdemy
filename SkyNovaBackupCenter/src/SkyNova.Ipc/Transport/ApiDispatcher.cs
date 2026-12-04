@@ -36,7 +36,8 @@ public sealed class ApiDispatcher(IBackupCenterApi implementation)
 
     public async Task<IpcResponse> DispatchAsync(IpcRequest request, CallerContext caller)
     {
-        if (!Methods.TryGetValue(request.Method, out var method))
+        // A malformed frame ("method":null / "args":null) must still get an error response, not an exception.
+        if (request.Method is null || !Methods.TryGetValue(request.Method, out var method))
             return new IpcResponse { Id = request.Id, Ok = false, Error = $"Unknown method '{request.Method}'.", ErrorType = "NotFound" };
 
         var required = RequiredRole(method);
@@ -44,7 +45,7 @@ public sealed class ApiDispatcher(IBackupCenterApi implementation)
             return new IpcResponse { Id = request.Id, Ok = false, Error = $"Access denied: '{request.Method}' requires the {required} role (you are {caller.Role}).", ErrorType = "Unauthorized" };
 
         var parameters = method.GetParameters();
-        if (request.Args.Length != parameters.Length)
+        if (request.Args is null || request.Args.Length != parameters.Length)
             return new IpcResponse { Id = request.Id, Ok = false, Error = $"'{request.Method}' expects {parameters.Length} argument(s).", ErrorType = "BadRequest" };
 
         object?[] args;

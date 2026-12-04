@@ -96,19 +96,31 @@ public static class ScheduleCalculator
             var dayStart = day.ToDateTime(TimeOnly.MinValue);
             // A window whose end is before its start crosses midnight (e.g. 22:00-02:00): it covers both ends of the day.
             var overnight = windowEnd < windowStart;
-            DateTimeOffset? lastUtc = null;
-            // walk the step grid from midnight
+            // Walk the step grid from midnight. Interval rules measure elapsed time: in the repeated fall-back hour each local
+            // time exists twice and both instants run, so a 15-minute log schedule never leaves a 75-minute gap; instants
+            // that collapse together in a spring-forward gap run once. (Fixed daily times always fire once.)
+            var instants = new SortedSet<DateTimeOffset>();
             for (var t = dayStart; t.Date == dayStart.Date; t += step)
             {
                 var tod = TimeOnly.FromDateTime(t);
                 if (overnight ? tod < windowStart && tod > windowEnd : tod < windowStart || tod > windowEnd) continue;
-                var utc = ToUtc(t, tz);
-                if (lastUtc == utc) continue; // two local times collapsing into one instant (DST gap)
-                lastUtc = utc;
-                if (utc > afterUtc) return utc;
+                foreach (var utc in IntervalInstants(t, tz)) instants.Add(utc);
             }
+            foreach (var utc in instants)
+                if (utc > afterUtc) return utc;
         }
         return null;
+    }
+
+    private static IEnumerable<DateTimeOffset> IntervalInstants(DateTime local, TimeZoneInfo tz)
+    {
+        local = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        if (tz.IsAmbiguousTime(local))
+        {
+            foreach (var o in tz.GetAmbiguousTimeOffsets(local).OrderByDescending(o => o)) yield return new DateTimeOffset(local, o).ToUniversalTime();
+            yield break;
+        }
+        yield return ToUtc(local, tz);
     }
 
     public static DateTimeOffset ToUtc(DateTime local, TimeZoneInfo tz)
