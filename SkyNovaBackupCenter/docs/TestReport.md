@@ -46,6 +46,7 @@ Solution build: 0 errors.
 - **Overnight interval windows:** schedules such as 22:00–02:00 were handled incorrectly; this is fixed.
 - **Path traversal:** `..` segments in a naming template are now removed.
 - **Null IPC method or arguments:** a request with a null method name or null arguments now returns an error instead of throwing.
+- **Windows named-pipe impersonation (found in the first Windows run):** the server impersonated the client right after accepting the connection. Windows refuses that until data has been read (`ERROR_CANNOT_IMPERSONATE`), so every connection was dropped ("Pipe is broken"). The caller is now identified after the first request frame, and events are sent only to identified connections.
 - **Retention test:** the test itself was wrong and was corrected to match the preview-then-approve semantics.
 
 ## Not tested in this environment

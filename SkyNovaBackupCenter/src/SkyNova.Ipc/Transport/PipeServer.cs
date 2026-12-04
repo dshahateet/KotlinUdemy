@@ -63,8 +63,9 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
             {
                 pipe = CreatePipe();
                 await pipe.WaitForConnectionAsync(ct).ConfigureAwait(false);
-                var caller = await ResolveCallerAsync(pipe, ct).ConfigureAwait(false);
-                var conn = new Connection(pipe, caller, this);
+                // The caller is identified after the first request frame has been read: Windows refuses to impersonate a
+                // pipe client before data has been read from it (ERROR_CANNOT_IMPERSONATE).
+                var conn = new Connection(pipe, this);
                 lock (_gate) _connections.Add(conn);
                 _ = Task.Run(() => conn.RunAsync(ct), ct);
                 pipe = null;
@@ -87,7 +88,7 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
         string name = "";
         var groups = new List<string>();
         var isAdmin = false;
-        // Need at least one byte read before impersonation is allowed; RunAsClient works after connection on Windows.
+        // Only valid after at least one read from the pipe (see AcceptLoopAsync).
         pipe.RunAsClient(() =>
         {
             using var id = WindowsIdentity.GetCurrent(TokenAccessLevels.Query);
@@ -110,9 +111,10 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
         foreach (var c in snapshot) c.Dispose();
     }
 
-    private sealed class Connection(NamedPipeServerStream pipe, CallerContext caller, PipeServer owner) : IDisposable
+    private sealed class Connection(NamedPipeServerStream pipe, PipeServer owner) : IDisposable
     {
         private readonly SemaphoreSlim _writeLock = new(1, 1);
+        private CallerContext? _caller;
 
         public async Task RunAsync(CancellationToken ct)
         {
@@ -122,6 +124,7 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
                 {
                     var req = await Framing.ReadAsync<IpcRequest>(pipe, ct).ConfigureAwait(false);
                     if (req is null) break;
+                    var caller = _caller ??= await owner.ResolveCallerAsync(pipe, ct).ConfigureAwait(false);
                     // Process concurrently so a long call does not block progress pushes or other calls.
                     _ = Task.Run(async () =>
                     {
@@ -138,6 +141,7 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
 
         public async Task SendEventAsync(ServiceEvent ev)
         {
+            if (_caller is null) return; // not identified yet: no events before the first authorized request
             try
             {
                 var resp = new IpcResponse { Id = 0, Ok = true, Event = System.Text.Json.JsonSerializer.SerializeToElement(ev, IpcJson.Options) };
