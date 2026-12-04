@@ -56,6 +56,20 @@ public sealed class BackupJob
     public BackupVerificationState Verification { get; set; }
     public Guid? CatalogBackupId { get; set; }
     public string? DecisionLog { get; set; }
+    /// <summary>RESTORE HEADERONLY result (JSON) captured right after the backup – source of LSN chain data.</summary>
+    public string? SqlHeaderJson { get; set; }
+    /// <summary>RESTORE FILELISTONLY result (JSON).</summary>
+    public string? FileListJson { get; set; }
+    /// <summary>Uncompressed size reported by SQL Server (backup_size), used for native compression statistics.</summary>
+    public long? SqlUncompressedBytes { get; set; }
+    /// <summary>Backup start/finish as reported by SQL Server, converted to UTC with the server's offset.</summary>
+    public DateTimeOffset? SqlStartUtc { get; set; }
+    public DateTimeOffset? SqlEndUtc { get; set; }
+    public double? CompressionSeconds { get; set; }
+    public double? CompressionCpuPercent { get; set; }
+    public long? CompressionPeakMemoryBytes { get; set; }
+    /// <summary>Operator explicitly confirmed this manual job (counts as chain-impact consent for manual runs).</summary>
+    public bool OperatorConfirmed { get; set; }
 
     // Live progress (not persisted at high frequency)
     public double? ProgressPercent { get; set; }
@@ -73,6 +87,8 @@ public sealed class JobTransfer
     public DateTimeOffset? NextAttemptUtc { get; set; }
     public string? RemotePath { get; set; }
     public string? RemoteId { get; set; }
+    public string? ManifestRemotePath { get; set; }
+    public string? ManifestRemoteId { get; set; }
     /// <summary>Provider resume token (e.g. Google/OneDrive upload session URL) – stored protected.</summary>
     public string? ResumeStateSecretRef { get; set; }
     public long BytesTransferred { get; set; }

@@ -28,6 +28,8 @@ public sealed class BackupRecord
     public int? DatabaseVersion { get; set; }
     public string? Collation { get; set; }
     public string? RecoveryModel { get; set; }
+    /// <summary>Source server's UTC offset when the backup ran (STOPAT is expressed in that local time).</summary>
+    public int? ServerUtcOffsetMinutes { get; set; }
     public bool NativeCompressed { get; set; }
     public bool SqlEncrypted { get; set; }
     public bool HasChecksum { get; set; }
@@ -84,6 +86,9 @@ public sealed class BackupLocation
     public string? VerificationMethod { get; set; }
     public DateTimeOffset? DeletedUtc { get; set; }
     public long SizeBytes { get; set; }
+    /// <summary>Location of the sidecar manifest written next to the artifact.</summary>
+    public string? ManifestPath { get; set; }
+    public string? ManifestRemoteId { get; set; }
 }
 
 /// <summary>
@@ -112,6 +117,7 @@ public sealed class BackupManifest
     public Guid? FamilyGuid { get; set; }
     public string? SqlServerVersion { get; set; }
     public string? RecoveryModel { get; set; }
+    public int? ServerUtcOffsetMinutes { get; set; }
     public List<BackupFileEntry> DatabaseFiles { get; set; } = new();
     public string BackupFileName { get; set; } = "";
     public long BackupSizeBytes { get; set; }

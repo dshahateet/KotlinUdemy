@@ -138,6 +138,8 @@ public interface ISqlServerGateway
     Task<bool> DatabaseExistsAsync(SqlServerRegistration server, string database, CancellationToken ct);
     Task RestoreAsync(SqlServerRegistration server, SqlRestoreRequest request, IProgress<SqlProgress>? progress, CancellationToken ct);
     Task<string> RunCheckDbAsync(SqlServerRegistration server, string database, CancellationToken ct);
+    /// <summary>Sets the SkyNova restore-test marker (extended property) on a database SkyNova just restored on a test server.</summary>
+    Task MarkRestoreTestDatabaseAsync(SqlServerRegistration server, string database, CancellationToken ct);
     /// <summary>Drops a database ONLY if it carries the SkyNova restore-test marker and the server is flagged as a test server.</summary>
     Task DropRestoreTestDatabaseAsync(SqlServerRegistration server, string database, CancellationToken ct);
     /// <summary>Whether the database's last full non-copy-only backup exists in msdb (required base for differentials).</summary>

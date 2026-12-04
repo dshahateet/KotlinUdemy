@@ -10,6 +10,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\SkyNova.Engine\SkyNova.Engine.csproj" />
@@ -18,6 +19,7 @@
     <ProjectReference Include="..\..\src\SkyNova.Compression\SkyNova.Compression.csproj" />
     <ProjectReference Include="..\..\src\SkyNova.Security\SkyNova.Security.csproj" />
     <ProjectReference Include="..\..\src\SkyNova.Storage\SkyNova.Storage.csproj" />
+    <ProjectReference Include="..\..\src\SkyNova.SqlServer\SkyNova.SqlServer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

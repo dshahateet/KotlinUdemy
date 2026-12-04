@@ -27,6 +27,14 @@ public sealed class BackupPlan
     /// <summary>Catch-up policy when the service was down during a scheduled time.</summary>
     public MissedRunPolicy MissedRunPolicy { get; set; } = MissedRunPolicy.RunOnceIfWithin;
     public TimeSpan MissedRunGrace { get; set; } = TimeSpan.FromHours(6);
+    /// <summary>
+    /// Explicit operator consent that this plan may affect existing backup chains: transaction log backups truncate the log
+    /// and continue the log chain; non-copy-only full backups become the new differential base. Without consent the engine
+    /// refuses such jobs (copy-only fulls never need consent).
+    /// </summary>
+    public bool ChainImpactAcknowledged { get; set; }
+    /// <summary>Recovery point objective for databases protected by this plan (null = global default).</summary>
+    public TimeSpan? RpoOverride { get; set; }
 
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset ModifiedUtc { get; set; } = DateTimeOffset.UtcNow;
