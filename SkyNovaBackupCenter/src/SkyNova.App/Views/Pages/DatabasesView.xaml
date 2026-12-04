@@ -1,0 +1,89 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.DatabasesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Databases.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{DynamicResource Databases.Subheading}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="{DynamicResource Common.Refresh}" c:Assist.Glyph="&#xE72C;" Command="{Binding RefreshCommand}" Margin="0,0,8,0" ToolTip="F5" />
+                <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Databases.BackupNow}" c:Assist.Glyph="&#xE898;"
+                        Command="{Binding BackupNowCommand}" ToolTip="Ctrl+B" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Protection summary -->
+        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="-6,0,-6,12">
+            <c:KpiTile Margin="6,0" Caption="{DynamicResource Protection.Protected}" Value="{Binding ProtectedCount}" Glyph="&#xEA18;" Tone="Success" />
+            <c:KpiTile Margin="6,0" Caption="{DynamicResource Databases.AtRiskOrFailing}" Value="{Binding AtRiskCount}" Glyph="&#xE7BA;" Tone="Warning" />
+            <c:KpiTile Margin="6,0" Caption="{DynamicResource Protection.Unprotected}" Value="{Binding UnprotectedCount}" Glyph="&#xEA39;" Tone="Danger" />
+            <c:KpiTile Margin="6,0" Caption="{DynamicResource Protection.Excluded}" Value="{Binding ExcludedCount}" Glyph="&#xE711;" Tone="Neutral" />
+        </UniformGrid>
+
+        <!-- Filters -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBox Style="{StaticResource TextBox.Search}" Width="260" Margin="0,0,8,0" c:Assist.Placeholder="{DynamicResource Databases.SearchPlaceholder}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+            <ComboBox Width="220" Margin="0,0,8,0" ItemsSource="{Binding ServerOptions}" DisplayMemberPath="Text" SelectedValuePath="Value"
+                      SelectedValue="{Binding ServerFilter}" ToolTip="{DynamicResource Common.FilterByServer}" />
+            <ComboBox Width="180" Margin="0,0,8,0" ItemsSource="{Binding ProtectionOptions}" DisplayMemberPath="Text" SelectedValuePath="Value"
+                      SelectedValue="{Binding ProtectionFilter}" ToolTip="{DynamicResource Databases.FilterProtection}" />
+            <CheckBox Content="{DynamicResource Databases.ShowSystem}" IsChecked="{Binding ShowSystem}" VerticalAlignment="Center" Margin="4,0,12,0" />
+            <Button Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.ClearFilters}" c:Assist.Glyph="&#xE711;" Command="{Binding ClearFiltersCommand}" />
+        </WrapPanel>
+
+        <c:PageStateHost EmptyText="{DynamicResource Databases.EmptyTitle}" EmptyHint="{DynamicResource Databases.EmptyHint}" EmptyGlyph="&#xE8F1;">
+            <Border Style="{StaticResource Card.Flat}">
+                <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Margin="4">
+                    <DataGrid.InputBindings>
+                        <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding BackupNowCommand}" CommandParameter="{Binding SelectedItem, ElementName=Grid}" />
+                    </DataGrid.InputBindings>
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{DynamicResource Databases.BackupNow}" c:Assist.Glyph="&#xE898;" Command="{Binding BackupNowCommand}" InputGestureText="Ctrl+B" />
+                            <MenuItem Header="{DynamicResource Databases.AssignPlan}" c:Assist.Glyph="&#xE8FD;" Command="{Binding AssignPlanCommand}" />
+                            <MenuItem Header="{DynamicResource Databases.ToggleBackup}" c:Assist.Glyph="&#xE8FB;" Command="{Binding ToggleBackupCommand}" />
+                            <Separator />
+                            <MenuItem Header="{DynamicResource Databases.Restore}" c:Assist.Glyph="&#xE777;" Command="{Binding OpenRestoreCommand}" />
+                            <MenuItem Header="{DynamicResource Databases.History}" c:Assist.Glyph="&#xE81C;" Command="{Binding OpenHistoryCommand}" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{DynamicResource Col.Database}" Width="220" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Flags}" Style="{StaticResource Text.Caption}"
+                                                   Visibility="{Binding Flags, Converter={StaticResource HasValueToVis}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{DynamicResource Col.Server}" Binding="{Binding Server}" Width="160" />
+                        <DataGridTemplateColumn Header="{DynamicResource Col.Protection}" SortMemberPath="Protection">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <c:StatusPill Status="{Binding Protection}" ToolTip="{Binding ProtectionDetail}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{DynamicResource Col.State}" Binding="{Binding State}" />
+                        <DataGridTextColumn Header="{DynamicResource Col.RecoveryModel}" Binding="{Binding RecoveryModel}" />
+                        <DataGridTextColumn Header="{DynamicResource Col.Size}" Binding="{Binding SizeBytes, Converter={StaticResource ByteSize}}" SortMemberPath="SizeBytes" ElementStyle="{StaticResource Cell.Number}" />
+                        <DataGridTextColumn Header="{DynamicResource Col.LastFull}" Binding="{Binding LastFull, Converter={StaticResource RelTime}}" SortMemberPath="LastFull" />
+                        <DataGridTextColumn Header="{DynamicResource Col.LastDiff}" Binding="{Binding LastDiff, Converter={StaticResource RelTime}}" SortMemberPath="LastDiff" />
+                        <DataGridTextColumn Header="{DynamicResource Col.LastLog}" Binding="{Binding LastLog, Converter={StaticResource RelTime}}" SortMemberPath="LastLog" />
+                        <DataGridTextColumn Header="{DynamicResource Col.LastVerified}" Binding="{Binding LastVerified, Converter={StaticResource RelTime}}" SortMemberPath="LastVerified" />
+                        <DataGridTextColumn Header="{DynamicResource Col.NextScheduled}" Binding="{Binding NextScheduled, Converter={StaticResource RelTime}}" SortMemberPath="NextScheduled" />
+                        <DataGridTextColumn Header="{DynamicResource Col.Plans}" Binding="{Binding Plans}" Width="180" />
+                        <DataGridTextColumn Header="{DynamicResource Col.Included}" Binding="{Binding BackupEnabled, Converter={StaticResource BoolText}, ConverterParameter=Common.Yes|Common.No}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>

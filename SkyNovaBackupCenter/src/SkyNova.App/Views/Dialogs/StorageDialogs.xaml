@@ -1,0 +1,210 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:SkyNova.App.Controls"
+                    xmlns:p="clr-namespace:SkyNova.App.ViewModels.Pages">
+
+    <DataTemplate DataType="{x:Type p:DestinationEditorViewModel}">
+        <DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" Content="{DynamicResource Destinations.Test}" c:Assist.Glyph="&#xE9F5;" Command="{Binding TestCommand}" />
+                    <ProgressBar DockPanel.Dock="Left" Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Width="100" Margin="12,0" VerticalAlignment="Center"
+                                 Visibility="{Binding IsTesting, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="96" />
+                        <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Common.Save}" Command="{Binding SaveCommand}" MinWidth="96" IsDefault="True" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="620" Padding="24,8,24,20">
+                <StackPanel>
+                    <Border Style="{StaticResource InfoBar.Danger}" Margin="0,0,0,12" Visibility="{Binding Error, Converter={StaticResource HasValueToVis}}">
+                        <TextBlock Text="{Binding Error}" Style="{StaticResource Text.Wrap}" />
+                    </Border>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition Width="220" /></Grid.ColumnDefinitions>
+                        <StackPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Col.Name}" Style="{StaticResource Text.Label}" />
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" c:Assist.FocusOnLoad="True" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Destinations.Kind}" Style="{StaticResource Text.Label}" />
+                            <ComboBox ItemsSource="{Binding Kinds}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Kind}" IsEnabled="{Binding IsNew}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="{Binding KindHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,12" />
+
+                    <!-- Local / network / USB folder -->
+                    <StackPanel Style="{StaticResource FormRow}" Visibility="{Binding IsFolderKind, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{DynamicResource Destinations.RootPath}" Style="{StaticResource Text.Label}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{DynamicResource Common.Browse}" c:Assist.Glyph="&#xE838;" Command="{Binding BrowseFolderCommand}" Margin="8,0,0,0" />
+                            <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding RootPath, UpdateSourceTrigger=PropertyChanged}" />
+                        </DockPanel>
+                    </StackPanel>
+                    <Grid Visibility="{Binding IsNetwork, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                        <StackPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Common.Username}" Style="{StaticResource Text.Label}" />
+                            <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding NetworkUsername, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="DOMAIN\user" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Common.Password}" Style="{StaticResource Text.Label}" />
+                            <PasswordBox c:PasswordAssist.BoundPassword="{Binding Password, Mode=TwoWay}" c:Assist.Placeholder="{DynamicResource Servers.PasswordUnchanged}" />
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Style="{StaticResource FormRow}" Visibility="{Binding IsUsb, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{DynamicResource Destinations.UsbVolume}" Style="{StaticResource Text.Label}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="&#xE72C;" Command="{Binding RefreshUsbCommand}" ToolTip="{DynamicResource Common.Refresh}" Margin="8,0,0,0" />
+                            <ComboBox ItemsSource="{Binding UsbVolumes}" SelectedItem="{Binding SelectedUsb}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding DriveLetter, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding Label, Mode=OneWay}" /> ·
+                                            <Run Text="{Binding FreeBytes, Mode=OneWay, Converter={StaticResource ByteSize}}" /> / <Run Text="{Binding TotalBytes, Mode=OneWay, Converter={StaticResource ByteSize}}" />
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0">
+                            <Run Text="{DynamicResource Destinations.VolumeId}" /> <Run Text="{Binding VolumeId, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{DynamicResource Destinations.UsbHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <!-- Cloud -->
+                    <StackPanel Visibility="{Binding IsCloud, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Destinations.Account}" Style="{StaticResource Text.Label}" />
+                            <ComboBox ItemsSource="{Binding AccountOptions}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding CloudAccountId}" />
+                            <TextBlock Text="{DynamicResource Destinations.AccountHint}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Destinations.RemoteFolder}" Style="{StaticResource Text.Label}" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{DynamicResource Common.Browse}" c:Assist.Glyph="&#xE838;" Command="{Binding BrowseCloudCommand}" Margin="8,0,0,0" />
+                                <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding RemoteFolderPath}" IsReadOnly="True" />
+                            </DockPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="{DynamicResource Destinations.FolderStructure}" Style="{StaticResource SectionHeader}" />
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Reset}" Command="{Binding ResetTemplateCommand}" Margin="8,0,0,0" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" FontFamily="{DynamicResource Font.Mono}" Text="{Binding FolderTemplate, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Tokens}" Margin="0,0,0,8">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Button.Chip}" Margin="0,0,6,6" FlowDirection="LeftToRight" Content="{Binding Text}"
+                                        Command="{Binding DataContext.InsertTokenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Value}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource Panel.Subtle}" Padding="10,8">
+                        <TextBlock Text="{Binding TemplatePreview}" FontFamily="{DynamicResource Font.Mono}" FlowDirection="LeftToRight" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock Text="{Binding TemplateError}" Foreground="{DynamicResource Brush.Danger}" Margin="0,6,0,0" Visibility="{Binding TemplateError, Converter={StaticResource HasValueToVis}}" />
+
+                    <TextBlock Text="{DynamicResource Destinations.Options}" Style="{StaticResource SectionHeader}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                        <StackPanel Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Destinations.MinFree}" Style="{StaticResource Text.Label}" />
+                            <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MinimumFreeGb, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Style="{StaticResource FormRow}">
+                            <TextBlock Text="{DynamicResource Destinations.Bandwidth}" Style="{StaticResource Text.Label}" />
+                            <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MaxBandwidthKBps, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox Content="{DynamicResource Destinations.ImmutableOption}" IsChecked="{Binding ImmutableStorage}" Margin="0,0,0,8" />
+                    <CheckBox Content="{DynamicResource Destinations.OfflineOption}" IsChecked="{Binding OfflineRotation}" Margin="0,0,0,8" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Common.Enabled}" IsChecked="{Binding Enabled}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type p:CloudFolderPickerViewModel}">
+        <DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="96" />
+                    <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource CloudPicker.Choose}" Command="{Binding ChooseCurrentCommand}" MinWidth="96" IsDefault="True" />
+                </StackPanel>
+            </Border>
+            <StackPanel Margin="24,8,24,20">
+                <DockPanel Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Left" Style="{StaticResource Button.Icon}" Content="&#xE72B;" Command="{Binding UpCommand}" IsEnabled="{Binding CanGoUp}" ToolTip="{DynamicResource Common.Back}" />
+                    <TextBlock Text="{Binding CurrentPath}" FlowDirection="LeftToRight" VerticalAlignment="Center" Margin="8,0" FontWeight="SemiBold" />
+                </DockPanel>
+                <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" Visibility="{Binding Error, Converter={StaticResource HasValueToVis}}" />
+                <ListBox ItemsSource="{Binding Folders}" SelectedItem="{Binding Selected}" Height="300">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Background="Transparent">
+                                <StackPanel.InputBindings>
+                                    <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+                                </StackPanel.InputBindings>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Margin="0,0,8,0" Foreground="{DynamicResource Brush.Warning}" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="{DynamicResource CloudPicker.Hint}" Style="{StaticResource Text.Caption}" Margin="0,6,0,0" />
+            </StackPanel>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type p:CloudAccountDialogViewModel}">
+        <DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="96" />
+                    <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Accounts.SignIn}" c:Assist.Glyph="&#xE8A7;" Command="{Binding ConnectCommand}" MinWidth="120" IsDefault="True" />
+                </StackPanel>
+            </Border>
+            <StackPanel Margin="24,8,24,20">
+                <Border Style="{StaticResource InfoBar.Danger}" Margin="0,0,0,12" Visibility="{Binding Error, Converter={StaticResource HasValueToVis}}">
+                    <TextBlock Text="{Binding Error}" Style="{StaticResource Text.Wrap}" />
+                </Border>
+                <Border Style="{StaticResource InfoBar}" Margin="0,0,0,12" Visibility="{Binding Status, Converter={StaticResource HasValueToVis}}">
+                    <DockPanel>
+                        <ProgressBar DockPanel.Dock="Bottom" Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Margin="0,8,0,0" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Wrap}" />
+                    </DockPanel>
+                </Border>
+                <StackPanel Style="{StaticResource FormRow}">
+                    <TextBlock Text="{DynamicResource Col.Provider}" Style="{StaticResource Text.Label}" />
+                    <ComboBox ItemsSource="{Binding Providers}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Provider}"
+                              IsEnabled="{Binding IsExisting, Converter={StaticResource InvBool}}" />
+                </StackPanel>
+                <TextBlock Text="{Binding ProviderHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,12" />
+                <StackPanel Style="{StaticResource FormRow}">
+                    <TextBlock Text="{DynamicResource Accounts.DisplayName}" Style="{StaticResource Text.Label}" />
+                    <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" c:Assist.FocusOnLoad="True" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource FormRow}">
+                    <TextBlock Text="{DynamicResource Accounts.ClientId}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding ClientId, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource FormRow}" Visibility="{Binding IsGoogle, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Accounts.ClientSecret}" Style="{StaticResource Text.Label}" />
+                    <PasswordBox c:PasswordAssist.BoundPassword="{Binding ClientSecret, Mode=TwoWay}" />
+                    <TextBlock Text="{DynamicResource Accounts.ClientSecretHint}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource FormRow}" Visibility="{Binding IsMicrosoft, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Accounts.Tenant}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding Tenant, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="common" />
+                </StackPanel>
+                <TextBlock Text="{DynamicResource Accounts.PrivacyNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+    </DataTemplate>
+</ResourceDictionary>

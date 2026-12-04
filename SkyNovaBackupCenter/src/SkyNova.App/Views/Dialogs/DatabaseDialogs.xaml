@@ -1,0 +1,95 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:SkyNova.App.Controls"
+                    xmlns:p="clr-namespace:SkyNova.App.ViewModels.Pages">
+
+    <DataTemplate DataType="{x:Type p:AssignPlanDialogViewModel}">
+        <DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="96" />
+                    <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Common.Save}" Command="{Binding ConfirmCommand}" MinWidth="96" IsDefault="True" />
+                </StackPanel>
+            </Border>
+            <StackPanel Margin="24,8,24,20">
+                <StackPanel Style="{StaticResource FormRow}">
+                    <TextBlock Text="{DynamicResource Databases.PreferredPlan}" Style="{StaticResource Text.Label}" />
+                    <ComboBox ItemsSource="{Binding PlanOptions}" DisplayMemberPath="Text" SelectedItem="{Binding SelectedPlan}" />
+                    <TextBlock Text="{DynamicResource Databases.PreferredPlanHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,6,0,0" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource FormRow}">
+                    <TextBlock Text="{DynamicResource Common.Notes}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Multiline}" Height="80" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type p:BackupNowDialogViewModel}">
+        <DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+                <DockPanel>
+                    <ProgressBar DockPanel.Dock="Left" Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Width="120" VerticalAlignment="Center"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="96" />
+                        <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource BackupNow.Start}" c:Assist.Glyph="&#xE768;" Command="{Binding StartCommand}" MinWidth="120" IsDefault="True" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="600" Padding="24,8,24,20">
+                <StackPanel>
+                    <Border Style="{StaticResource Panel.Subtle}" Padding="12" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Col.Server}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding ServerName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{DynamicResource Col.RecoveryModel}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding RecoveryModel}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{DynamicResource Col.Size}" Style="{StaticResource Text.Caption}" />
+                                <TextBlock Text="{Binding SizeText}" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="{DynamicResource BackupNow.Type}" Style="{StaticResource Text.Label}" />
+                    <ComboBox ItemsSource="{Binding Types}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding BackupType}" Margin="0,0,0,12" />
+
+                    <CheckBox Content="{DynamicResource BackupNow.CopyOnly}" IsChecked="{Binding CopyOnly}" Margin="0,0,0,4"
+                              IsEnabled="{Binding CopyOnlyApplies}" />
+                    <TextBlock Text="{DynamicResource BackupNow.CopyOnlyHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="28,0,0,12" />
+
+                    <StackPanel Style="{StaticResource FormRow}">
+                        <TextBlock Text="{DynamicResource BackupNow.Settings}" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding PlanOptions}" DisplayMemberPath="Text" SelectedItem="{Binding SelectedPlan}" />
+                        <TextBlock Text="{DynamicResource BackupNow.SettingsHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource InfoBar.Warning}" Margin="0,0,0,12" Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Warning}" Margin="0,2,10,0" VerticalAlignment="Top" />
+                            <ItemsControl ItemsSource="{Binding Warnings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Text.Wrap}" Margin="0,0,0,4" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource InfoBar}">
+                        <CheckBox IsChecked="{Binding Confirmed}">
+                            <TextBlock Text="{DynamicResource BackupNow.Confirm}" Style="{StaticResource Text.Wrap}" />
+                        </CheckBox>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </DataTemplate>
+</ResourceDictionary>

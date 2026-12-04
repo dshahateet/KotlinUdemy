@@ -1,0 +1,641 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:SkyNova.App.Controls"
+                    xmlns:w="clr-namespace:SkyNova.App.ViewModels.Wizards"
+                    xmlns:d="clr-namespace:SkyNova.App.ViewModels.Dialogs">
+
+    <!-- Step rail item (shared with the first-run wizard) -->
+    <DataTemplate x:Key="WizardStepTemplate" DataType="{x:Type w:WizardStep}">
+        <Button Command="{Binding DataContext.GoToStepCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                Style="{StaticResource Button.Subtle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8,6" Margin="0,1">
+            <DockPanel>
+                <Border x:Name="Dot" DockPanel.Dock="Left" Width="24" Height="24" CornerRadius="12" Margin="0,0,10,0"
+                        Background="{DynamicResource Brush.ControlFill}" BorderBrush="{DynamicResource Brush.ControlBorder}" BorderThickness="1">
+                    <Grid>
+                        <TextBlock x:Name="Num" Text="{Binding Number}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Tick" Text="&#xE73E;" FontFamily="{DynamicResource Font.Icon}" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Brush.OnAccent}" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="Label" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Button>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsDone}" Value="True">
+                <Setter TargetName="Dot" Property="Background" Value="{DynamicResource Brush.Success}" />
+                <Setter TargetName="Dot" Property="BorderBrush" Value="{DynamicResource Brush.Success}" />
+                <Setter TargetName="Num" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                <Setter TargetName="Dot" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                <Setter TargetName="Dot" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                <Setter TargetName="Num" Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
+                <Setter TargetName="Num" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Tick" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style x:Key="WizardPanel" TargetType="StackPanel">
+        <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+
+    <DataTemplate x:Key="ScheduleRuleTemplate" DataType="{x:Type w:ScheduleRuleItem}">
+        <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,0,10">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="&#xE74D;" ToolTip="{DynamicResource Common.Remove}"
+                            Command="{Binding DataContext.RemoveScheduleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                    <CheckBox DockPanel.Dock="Right" Content="{DynamicResource Common.Enabled}" IsChecked="{Binding Enabled}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Schedule.Frequency}" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding Kinds}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Kind}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Schedule.BackupType}" Style="{StaticResource Text.Label}" />
+                        <ComboBox ItemsSource="{Binding Types}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding BackupType}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{DynamicResource Schedule.Label}" Style="{StaticResource Text.Label}" />
+                        <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <CheckBox Content="{DynamicResource BackupNow.CopyOnly}" IsChecked="{Binding CopyOnly}" IsEnabled="{Binding CopyOnlyApplies}" Margin="0,10,0,0" />
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding UsesTimes, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Schedule.Times}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding TimesText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="01:00, 13:00" />
+                </StackPanel>
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding UsesDaysOfMonth, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Schedule.DaysOfMonth}" Style="{StaticResource Text.Label}" />
+                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding DaysOfMonthText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="1, 15, 0" />
+                    <TextBlock Text="{DynamicResource Schedule.DaysOfMonthHint}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                </StackPanel>
+                <Grid Margin="0,10,0,0" Visibility="{Binding UsesInterval, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Schedule.Interval}" Style="{StaticResource Text.Label}" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding Interval, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Schedule.WindowStart}" Style="{StaticResource Text.Label}" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding WindowStartText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="08:00" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{DynamicResource Schedule.WindowEnd}" Style="{StaticResource Text.Label}" />
+                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding WindowEndText, UpdateSourceTrigger=PropertyChanged}" c:Assist.Placeholder="20:00" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Margin="0,10,0,0" Visibility="{Binding UsesDays, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{DynamicResource Schedule.Days}" Style="{StaticResource Text.Label}" />
+                    <ItemsControl ItemsSource="{Binding Days}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><ToggleButton Content="{Binding Text}" IsChecked="{Binding IsSelected}" Margin="0,0,6,6" MinWidth="48" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Schedule.StartDate}" Style="{StaticResource Text.Label}" />
+                        <DatePicker SelectedDate="{Binding StartDate}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource Schedule.EndDate}" Style="{StaticResource Text.Label}" />
+                        <DatePicker SelectedDate="{Binding EndDate}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type w:PlanWizardViewModel}">
+        <DockPanel Height="640">
+            <!-- Footer -->
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DialogFooter}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding StepCounter}" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="{DynamicResource Common.Cancel}" Command="{Binding CancelCommand}" Margin="0,0,8,0" MinWidth="96" />
+                        <Button Content="{DynamicResource Common.Back}" Command="{Binding BackCommand}" Margin="0,0,8,0" MinWidth="96"
+                                IsEnabled="{Binding IsFirst, Converter={StaticResource InvBool}}" />
+                        <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Common.Next}" Command="{Binding NextCommand}" MinWidth="96" IsDefault="True"
+                                Visibility="{Binding IsLast, Converter={StaticResource InvBoolToVis}}" />
+                        <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Plans.SavePlan}" c:Assist.Glyph="&#xE74E;" Command="{Binding SaveCommand}" MinWidth="120"
+                                Visibility="{Binding IsLast, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <!-- Step rail -->
+            <Border DockPanel.Dock="Left" Width="230" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,0,1,0" Padding="12,8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource WizardStepTemplate}" />
+                </ScrollViewer>
+            </Border>
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,12,24,16">
+                    <StackPanel>
+                        <TextBlock Text="{Binding CurrentStep.Title}" Style="{StaticResource Text.Subtitle}" Margin="0,0,0,12" />
+                        <Border Style="{StaticResource InfoBar.Danger}" Margin="0,0,0,12" Visibility="{Binding StepError, Converter={StaticResource HasValueToVis}}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xEA39;" Foreground="{DynamicResource Brush.Danger}" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding StepError}" Style="{StaticResource Text.Wrap}" />
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource InfoBar.Danger}" Margin="0,0,0,12" Visibility="{Binding LoadError, Converter={StaticResource HasValueToVis}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Retry}" Command="{Binding ReloadDataCommand}" />
+                                <TextBlock Text="{Binding LoadError}" Style="{StaticResource Text.Wrap}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Margin="0,0,0,12"
+                                     Visibility="{Binding IsLoadingData, Converter={StaticResource BoolToVis}}" />
+
+                        <!-- 1 General -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=0}">
+                            <StackPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="{DynamicResource Plans.Name}" Style="{StaticResource Text.Label}" />
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" c:Assist.FocusOnLoad="True" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="{DynamicResource Plans.Description}" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource TextBox.Multiline}" Height="64" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="160" /><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Plans.Priority}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding Priority, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="{DynamicResource Plans.PriorityHint}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Plans.PlanEnabled}" IsChecked="{Binding Enabled}" VerticalAlignment="Center" />
+                            </Grid>
+                            <StackPanel Visibility="{Binding IsNewPlan, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{DynamicResource Preset.Title}" Style="{StaticResource SectionHeader}" />
+                                <TextBlock Text="{DynamicResource Preset.Hint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding Presets}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Margin="0,0,8,8" Padding="12" HorizontalContentAlignment="Stretch"
+                                                    Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 2 Servers -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=1}">
+                            <TextBlock Text="{DynamicResource Wizard.ServersHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,10" />
+                            <TextBlock Text="{DynamicResource Wizard.NoServers}" Style="{StaticResource Text.SecondaryWrap}"
+                                       Visibility="{Binding Servers.Count, Converter={StaticResource EqualsToVis}, ConverterParameter=0}" />
+                            <ItemsControl ItemsSource="{Binding Servers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Panel.Subtle}" Padding="10" Margin="0,0,0,6">
+                                            <DockPanel>
+                                                <c:StatusPill DockPanel.Dock="Right" Status="{Binding Status}" />
+                                                <CheckBox IsChecked="{Binding IsSelected}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding Address}" Style="{StaticResource Text.Caption}" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- 3 Databases -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=2}">
+                            <TextBlock Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,10">
+                                <Run Text="{DynamicResource Wizard.DatabasesSelected}" />
+                                <Run Text="{Binding DatabaseCount, Mode=OneWay}" FontWeight="Bold" />
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding SelectedServers}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Card}" Padding="14" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Subtitle}" FontSize="15" />
+                                                <WrapPanel Margin="0,8,0,8">
+                                                    <CheckBox Content="{DynamicResource Wizard.AllUserDatabases}" IsChecked="{Binding AllUserDatabases}" Margin="0,0,16,4" />
+                                                    <CheckBox Content="{DynamicResource Wizard.IncludeSystem}" IsChecked="{Binding IncludeSystemDatabases}" Margin="0,0,16,4" />
+                                                    <CheckBox Content="{DynamicResource Wizard.AutoIncludeNew}" IsChecked="{Binding AutoIncludeNew}" Margin="0,0,16,4" />
+                                                </WrapPanel>
+                                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,6">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0}">
+                                                            <Binding Path="ExplicitSelection" Converter="{StaticResource BoolText}" ConverterParameter="Wizard.PickIncluded|Wizard.PickExcluded" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                                <ItemsControl ItemsSource="{Binding Databases}" MaxHeight="240">
+                                                    <ItemsControl.Template>
+                                                        <ControlTemplate TargetType="ItemsControl">
+                                                            <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter /></ScrollViewer>
+                                                        </ControlTemplate>
+                                                    </ItemsControl.Template>
+                                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" VerticalAlignment="Top" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,2">
+                                                                <CheckBox IsChecked="{Binding IsIncluded}"
+                                                                          Visibility="{Binding DataContext.ExplicitSelection, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=2}, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock><Run Text="{Binding Name, Mode=OneWay}" /> <Run Text="{Binding SizeBytes, Mode=OneWay, Converter={StaticResource ByteSize}}" Foreground="{DynamicResource Brush.TextSecondary}" /></TextBlock>
+                                                                </CheckBox>
+                                                                <CheckBox IsChecked="{Binding IsExcluded}"
+                                                                          Visibility="{Binding DataContext.AllUserDatabases, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=2}, Converter={StaticResource BoolToVis}}">
+                                                                    <TextBlock><Run Text="{Binding Name, Mode=OneWay}" /> <Run Text="{DynamicResource Wizard.ExcludeSuffix}" Foreground="{DynamicResource Brush.TextSecondary}" /></TextBlock>
+                                                                </CheckBox>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{DynamicResource Wizard.NoDatabasesDiscovered}" Style="{StaticResource Text.Caption}"
+                                                           Visibility="{Binding HasDatabases, Converter={StaticResource InvBoolToVis}}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- 4 Schedules -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=3}">
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="{DynamicResource Schedule.Preview}" c:Assist.Glyph="&#xE787;" Command="{Binding PreviewScheduleCommand}" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Schedule.Add}" c:Assist.Glyph="&#xE710;" Command="{Binding AddScheduleCommand}" />
+                                </StackPanel>
+                                <TextBlock Text="{DynamicResource Schedule.Hint}" Style="{StaticResource Text.SecondaryWrap}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Schedules}" ItemTemplate="{StaticResource ScheduleRuleTemplate}" />
+                            <Border Style="{StaticResource InfoBar.Warning}" Margin="0,4,0,10" Visibility="{Binding RequiresChainAck, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Warning}" Margin="0,2,10,0" VerticalAlignment="Top" />
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Chain.Title}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{DynamicResource Chain.Body}" Style="{StaticResource Text.Wrap}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <CheckBox IsChecked="{Binding ChainImpactAcknowledged}" Margin="26,10,0,0">
+                                        <TextBlock Text="{DynamicResource Chain.Acknowledge}" Style="{StaticResource Text.Wrap}" FontWeight="SemiBold" />
+                                    </CheckBox>
+                                </StackPanel>
+                            </Border>
+                            <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Visibility="{Binding IsPreviewing, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Visibility="{Binding SchedulePreview.Count, Converter={StaticResource NotEqualsToVis}, ConverterParameter=0}">
+                                <TextBlock Text="{DynamicResource Schedule.NextRuns}" Style="{StaticResource SectionHeader}" />
+                                <ItemsControl ItemsSource="{Binding SchedulePreview}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,2">
+                                                <c:StatusPill DockPanel.Dock="Right" Status="{Binding BackupType}" />
+                                                <TextBlock Text="{Binding WhenUtc, Converter={StaticResource DateTime}, ConverterParameter=long}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 5 Compression -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=4}">
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Compression.UseNative}" IsChecked="{Binding UseNativeCompression}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource Compression.UseNativeHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Compression.Format}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding Formats}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Compression.Level}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding Levels}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Level}" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Style="{StaticResource InfoBar}" Margin="0,0,0,12">
+                                <TextBlock Text="{Binding FormatHint}" Style="{StaticResource Text.Wrap}" />
+                            </Border>
+                            <UniformGrid Columns="4">
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="{DynamicResource Compression.MinSavings}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MinimumAdditionalSavings, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="{DynamicResource Compression.MaxThreads}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MaxThreads, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="{DynamicResource Compression.MaxMemory}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MaxMemoryMb, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="{DynamicResource Compression.MaxTransferSize}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MaxTransferSize, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </UniformGrid>
+                            <TextBlock Text="{DynamicResource Compression.ZeroAuto}" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                            <CheckBox Content="{DynamicResource Compression.LowPriority}" IsChecked="{Binding LowPriority}" />
+                        </StackPanel>
+
+                        <!-- 6 Encryption -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=5}">
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Encryption.EncryptArchive}" IsChecked="{Binding EncryptArchive}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource Encryption.EncryptArchiveHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,12" />
+                            <StackPanel Style="{StaticResource FormRow}" IsEnabled="{Binding EncryptArchive}">
+                                <TextBlock Text="{DynamicResource Encryption.Key}" Style="{StaticResource Text.Label}" />
+                                <ComboBox ItemsSource="{Binding KeyOptions}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding KeyId}" />
+                                <TextBlock Text="{DynamicResource Encryption.KeysAdminOnly}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                           Visibility="{Binding KeysUnavailable, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource InfoBar.Warning}" Margin="0,0,0,12" Visibility="{Binding EncryptArchive, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{DynamicResource Encryption.KitWarning}" Style="{StaticResource Text.Wrap}" />
+                            </Border>
+                            <TextBlock Text="{DynamicResource Encryption.SqlNative}" Style="{StaticResource SectionHeader}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Encryption.Certificate}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding SqlCertificateName, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Encryption.Algorithm}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding SqlAlgorithms}" SelectedItem="{Binding SqlAlgorithm}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{DynamicResource Encryption.CertificateHint}" Style="{StaticResource Text.SecondaryWrap}" />
+                        </StackPanel>
+
+                        <!-- 7 Destinations -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=6}">
+                            <TextBlock Text="{DynamicResource Wizard.DestinationsHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,10" />
+                            <TextBlock Text="{DynamicResource Wizard.NoDestinations}" Style="{StaticResource Text.SecondaryWrap}"
+                                       Visibility="{Binding Destinations.Count, Converter={StaticResource EqualsToVis}, ConverterParameter=0}" />
+                            <ItemsControl ItemsSource="{Binding Destinations}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Panel.Subtle}" Padding="10" Margin="0,0,0,6">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding IsSelected}">
+                                                    <ComboBox Width="140" ItemsSource="{Binding Roles}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Role}" Margin="0,0,12,0" />
+                                                    <CheckBox Content="{DynamicResource Destinations.Primary}" IsChecked="{Binding IsPrimary}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <CheckBox IsChecked="{Binding IsSelected}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Kind, Converter={StaticResource KindGlyph}}" Margin="0,0,10,0" FontSize="18" VerticalAlignment="Center" />
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Kind, Mode=OneWay, Converter={StaticResource EnumText}}" /> · <Run Text="{Binding Location, Mode=OneWay}" /></TextBlock>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- 8 Transfer -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=7}">
+                            <StackPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="{DynamicResource Transfer.Mode}" Style="{StaticResource Text.Label}" />
+                                <ComboBox Width="260" HorizontalAlignment="Left" ItemsSource="{Binding TransferModes}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding TransferMode}" />
+                                <TextBlock Text="{DynamicResource Transfer.ModeHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,6,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Transfer.Retry}" Style="{StaticResource SectionHeader}" />
+                            <UniformGrid Columns="4">
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="{DynamicResource Transfer.Attempts}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding RetryAttempts, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="{DynamicResource Transfer.InitialDelay}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding RetryInitialMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,12,12">
+                                    <TextBlock Text="{DynamicResource Transfer.Backoff}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding RetryBackoff, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="{DynamicResource Transfer.MaxDelay}" Style="{StaticResource Text.Label}" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding RetryMaxMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <!-- 9 Retention -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=8}">
+                            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{DynamicResource Retention.Enable}" IsChecked="{Binding RetentionEnabled}" Margin="0,0,0,4" />
+                            <TextBlock Text="{DynamicResource Retention.EnableHint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,0,0,12" />
+                            <StackPanel IsEnabled="{Binding RetentionEnabled}">
+                                <UniformGrid Columns="4">
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="{DynamicResource Retention.KeepLastCount}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding KeepLastCount, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="{DynamicResource Retention.KeepLastDays}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding KeepLastDays, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="{DynamicResource Retention.KeepDaily}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding KeepDaily, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <TextBlock Text="{DynamicResource Retention.KeepWeekly}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding KeepWeekly, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="{DynamicResource Retention.KeepMonthly}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding KeepMonthly, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="{DynamicResource Retention.KeepYearly}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding KeepYearly, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,12">
+                                        <TextBlock Text="{DynamicResource Retention.MinFreeGb}" Style="{StaticResource Text.Label}" />
+                                        <TextBox Style="{StaticResource TextBox.Ltr}" Text="{Binding MinimumFreeGb, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" />
+                                    </StackPanel>
+                                </UniformGrid>
+                                <TextBlock Text="{Binding RetentionApprovedText}" Style="{StaticResource Text.Caption}" Margin="0,0,0,8"
+                                           Visibility="{Binding RetentionApprovedText, Converter={StaticResource HasValueToVis}}" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Left" Content="{DynamicResource Retention.Preview}" c:Assist.Glyph="&#xE9D9;" Command="{Binding PreviewRetentionCommand}" Margin="0,0,12,0" />
+                                    <TextBlock Text="{Binding RetentionSummary}" Style="{StaticResource Text.Wrap}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Border Style="{StaticResource Card.Flat}" Height="220" Visibility="{Binding RetentionPreviewLoaded, Converter={StaticResource BoolToVis}}">
+                                    <DataGrid ItemsSource="{Binding RetentionPreview}" Margin="2">
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Header="{DynamicResource Col.Decision}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate><c:StatusPill Status="{Binding Keep}" Text="{Binding Keep, Converter={StaticResource BoolText}, ConverterParameter=Retention.Keep|Retention.Delete}" /></DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="{DynamicResource Col.Database}" Binding="{Binding DatabaseName}" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.File}" Binding="{Binding FileName}" Width="220" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.Date}" Binding="{Binding EndUtc, Converter={StaticResource DateTime}}" SortMemberPath="EndUtc" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.Type}" Binding="{Binding BackupType, Converter={StaticResource EnumText}}" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.Destination}" Binding="{Binding DestinationName}" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.Size}" Binding="{Binding SizeBytes, Converter={StaticResource ByteSize}}" SortMemberPath="SizeBytes" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                                <Border Style="{StaticResource InfoBar.Warning}" Margin="0,10,0,0" Visibility="{Binding RetentionPreviewLoaded, Converter={StaticResource BoolToVis}}">
+                                    <CheckBox IsChecked="{Binding RetentionReviewed}">
+                                        <TextBlock Text="{DynamicResource Retention.ReviewedConfirm}" Style="{StaticResource Text.Wrap}" />
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 10 Verification -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=9}">
+                            <CheckBox Content="{DynamicResource Verify.Checksum}" IsChecked="{Binding BackupWithChecksum}" Margin="0,0,0,10" />
+                            <CheckBox Content="{DynamicResource Verify.VerifyOnly}" IsChecked="{Binding RestoreVerifyOnly}" Margin="0,0,0,10" />
+                            <CheckBox Content="{DynamicResource Verify.Archive}" IsChecked="{Binding VerifyArchive}" Margin="0,0,0,10" />
+                            <CheckBox Content="{DynamicResource Verify.Destinations}" IsChecked="{Binding VerifyDestinations}" Margin="0,0,0,10" />
+                            <CheckBox Content="{DynamicResource Verify.DownloadCloud}" IsChecked="{Binding DownloadVerifyCloud}" Margin="0,0,0,10" />
+                            <Border Style="{StaticResource InfoBar}">
+                                <TextBlock Text="{DynamicResource Verify.Hint}" Style="{StaticResource Text.Wrap}" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 11 Notifications -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=10}">
+                            <CheckBox Content="{DynamicResource Notify.OnSuccess}" IsChecked="{Binding NotifyOnSuccess}" Margin="0,0,0,10" />
+                            <CheckBox Content="{DynamicResource Notify.OnFailure}" IsChecked="{Binding NotifyOnFailure}" Margin="0,0,0,10" />
+                            <CheckBox Content="{DynamicResource Notify.OnPartial}" IsChecked="{Binding NotifyOnPartial}" Margin="0,0,0,10" />
+                            <TextBlock Text="{DynamicResource Notify.Channels}" Style="{StaticResource SectionHeader}" />
+                            <TextBlock Text="{DynamicResource Notify.NoChannels}" Style="{StaticResource Text.SecondaryWrap}"
+                                       Visibility="{Binding Channels.Count, Converter={StaticResource EqualsToVis}, ConverterParameter=0}" />
+                            <ItemsControl ItemsSource="{Binding Channels}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><CheckBox Content="{Binding Text}" IsChecked="{Binding IsSelected}" Margin="0,0,0,8" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{DynamicResource Notify.ChannelsHint}" Style="{StaticResource Text.Caption}" />
+                        </StackPanel>
+
+                        <!-- 12 Naming -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=11}">
+                            <StackPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="{DynamicResource Naming.Template}" Style="{StaticResource Text.Label}" />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Subtle}" Content="{DynamicResource Common.Reset}" Command="{Binding ResetTemplateCommand}" Margin="8,0,0,0" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" FontFamily="{DynamicResource Font.Mono}" Text="{Binding FileNameTemplate, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Naming.Tokens}" Style="{StaticResource Text.Label}" />
+                            <ItemsControl ItemsSource="{Binding Tokens}" Margin="0,0,0,12">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Button.Chip}" Margin="0,0,6,6" FlowDirection="LeftToRight"
+                                                Content="{Binding Text}"
+                                                Command="{Binding DataContext.InsertTokenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Value}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{DynamicResource Naming.Preview}" Style="{StaticResource Text.Label}" />
+                            <Border Style="{StaticResource Panel.Subtle}" Padding="12,10">
+                                <TextBlock Text="{Binding NamingPreview}" FontFamily="{DynamicResource Font.Mono}" FlowDirection="LeftToRight" TextWrapping="Wrap" />
+                            </Border>
+                            <TextBlock Text="{Binding NamingError}" Foreground="{DynamicResource Brush.Danger}" Margin="0,6,0,0"
+                                       Visibility="{Binding NamingError, Converter={StaticResource HasValueToVis}}" />
+                            <TextBlock Text="{DynamicResource Naming.Hint}" Style="{StaticResource Text.SecondaryWrap}" Margin="0,10,0,0" />
+                        </StackPanel>
+
+                        <!-- 13 Advanced -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=12}">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="16" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Advanced.TimeZone}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding TimeZones}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding TimeZoneId}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Style="{StaticResource FormRow}">
+                                    <TextBlock Text="{DynamicResource Advanced.MissedRun}" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding MissedPolicies}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding MissedRunPolicy}" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Style="{StaticResource FormRow}">
+                                <TextBlock Text="{DynamicResource Advanced.Grace}" Style="{StaticResource Text.Label}" />
+                                <TextBox Style="{StaticResource TextBox.Ltr}" Width="160" HorizontalAlignment="Left" Text="{Binding MissedRunGraceHours, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Advanced.Rpo}" Style="{StaticResource SectionHeader}" />
+                            <CheckBox Content="{DynamicResource Advanced.UseRpo}" IsChecked="{Binding UseRpoOverride}" Margin="0,0,0,8" />
+                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding UseRpoOverride}" Margin="0,0,0,4">
+                                <TextBox Style="{StaticResource TextBox.Ltr}" Width="120" Text="{Binding RpoOverrideHours, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{DynamicResource Unit.Hours}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{DynamicResource Advanced.RpoHint}" Style="{StaticResource Text.SecondaryWrap}" />
+                            <TextBlock Text="{DynamicResource Advanced.Window}" Style="{StaticResource SectionHeader}" />
+                            <CheckBox Content="{DynamicResource Advanced.UseWindow}" IsChecked="{Binding UseMaintenanceWindow}" Margin="0,0,0,8" />
+                            <StackPanel IsEnabled="{Binding UseMaintenanceWindow}">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource Schedule.WindowStart}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Width="90" Text="{Binding WindowStart, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="{DynamicResource Schedule.WindowEnd}" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                    <TextBox Style="{StaticResource TextBox.Ltr}" Width="90" Text="{Binding WindowEnd, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding WindowDays}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><ToggleButton Content="{Binding Text}" IsChecked="{Binding IsSelected}" Margin="0,0,6,6" MinWidth="48" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Text="{DynamicResource Advanced.WindowHint}" Style="{StaticResource Text.SecondaryWrap}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- 14 Review -->
+                        <StackPanel Visibility="{Binding StepIndex, Converter={StaticResource EqualsToVis}, ConverterParameter=13}">
+                            <ItemsControl ItemsSource="{Binding ReviewItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="200" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Text.Secondary}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Text.Wrap}" FontWeight="SemiBold" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel Margin="0,12,0,8">
+                                <Button DockPanel.Dock="Left" Content="{DynamicResource Plans.Test}" c:Assist.Glyph="&#xE9F5;" Command="{Binding TestPlanCommand}" />
+                                <ProgressBar Style="{StaticResource ProgressBar.Thin}" IsIndeterminate="True" Margin="12,0,0,0" VerticalAlignment="Center"
+                                             Visibility="{Binding IsTesting, Converter={StaticResource BoolToVis}}" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding TestResults}" ItemTemplate="{StaticResource CheckItemTemplate}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+</ResourceDictionary>

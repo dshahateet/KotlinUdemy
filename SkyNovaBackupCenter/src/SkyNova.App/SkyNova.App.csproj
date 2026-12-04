@@ -1,11 +1,52 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <AssemblyName>SkyNova.Backup.Center</AssemblyName>
+    <RootNamespace>SkyNova.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\skynova.ico</ApplicationIcon>
+    <Product>SkyNova Backup Center</Product>
+    <AssemblyTitle>SkyNova Backup Center</AssemblyTitle>
+    <!-- CommunityToolkit field-based [ObservableProperty] suggestions; WPF does not need partial properties. -->
+    <NoWarn>$(NoWarn);MVVMTK0042;MVVMTK0045;MVVMTK0049</NoWarn>
+    <!-- Set to false to build the app without SkyNova.Reporting (CSV-only export fallback). -->
+    <SkyNovaUseReporting Condition="'$(SkyNovaUseReporting)' == ''">true</SkyNovaUseReporting>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(SkyNovaUseReporting)' == 'true'">
+    <DefineConstants>$(DefineConstants);SKYNOVA_REPORTING</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SkyNova.Core\SkyNova.Core.csproj" />
+    <ProjectReference Include="..\SkyNova.Ipc\SkyNova.Ipc.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(SkyNovaUseReporting)' == 'true'">
+    <ProjectReference Include="..\SkyNova.Reporting\SkyNova.Reporting.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(SkyNovaUseReporting)' != 'true'">
+    <Compile Remove="Services\ReportExportService.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SkyNovaUseReporting)' == 'true'">
+    <Compile Remove="Services\ReportExportService.Fallback.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\skynova.ico" />
+    <None Remove="Assets\generate_icon.py" />
+    <None Include="Assets\generate_icon.py" />
+  </ItemGroup>
 
 </Project>

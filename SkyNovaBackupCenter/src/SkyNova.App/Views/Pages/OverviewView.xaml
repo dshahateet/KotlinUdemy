@@ -1,0 +1,189 @@
+<UserControl x:Class="SkyNova.App.Views.Pages.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SkyNova.App.Controls"
+             xmlns:ch="clr-namespace:SkyNova.App.Controls.Charts"
+             xmlns:vm="clr-namespace:SkyNova.App.ViewModels.Pages">
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource Overview.Heading}" Style="{StaticResource Text.Title}" />
+                <TextBlock Text="{Binding UpdatedText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom" Margin="12,0,0,3" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource Nav.Activity}" c:Assist.Glyph="&#xE945;" Command="{Binding GoToCommand}" CommandParameter="activity" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource Common.Refresh}" c:Assist.Glyph="&#xE72C;" Command="{Binding RefreshCommand}" ToolTip="F5" />
+            </StackPanel>
+        </Grid>
+
+        <c:PageStateHost>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0">
+                <StackPanel>
+                    <!-- KPI wall -->
+                    <ItemsControl ItemsSource="{Binding Kpis}" Focusable="False" Margin="0,0,-12,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="5" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:KpiItem}">
+                                <c:KpiTile Caption="{Binding Caption}" Value="{Binding Value}" SubText="{Binding SubText}" Glyph="{Binding Glyph}" Tone="{Binding Tone}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Health gauges + storage -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel HorizontalAlignment="Center">
+                                    <ch:RingGauge Width="120" Height="120" Value="{Binding Data.HealthScore}" HasValue="{Binding Data, Converter={x:Static c:NotNullConverter.Instance}}" />
+                                    <TextBlock Text="{DynamicResource Overview.HealthScore}" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,10,0,0" />
+                                    <TextBlock Text="{DynamicResource Overview.HealthHint}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="180" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                    <ch:RingGauge Width="120" Height="120" Value="{Binding Data.RestoreReadinessPercent}" HasValue="{Binding Data, Converter={x:Static c:NotNullConverter.Instance}}" />
+                                    <TextBlock Text="{DynamicResource Overview.RestoreReadiness}" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,10,0,0" />
+                                    <TextBlock Text="{DynamicResource Overview.RestoreReadinessHint}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="180" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                    <ch:RingGauge Width="120" Height="120" Value="{Binding Data.SuccessRatePercent30d}" HasValue="{Binding Data, Converter={x:Static c:NotNullConverter.Instance}}" />
+                                    <TextBlock Text="{DynamicResource Overview.SuccessRate}" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,10,0,0" />
+                                    <TextBlock Text="{DynamicResource Overview.SuccessRateHint}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="180" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Overview.Storage}" Style="{StaticResource Text.Subtitle}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding StorageText}" Style="{StaticResource Text.Kpi}" FontSize="18" Margin="0,8,0,10" TextWrapping="Wrap" />
+                                    <c:ProportionBar Value="{Binding StorageUsedPercent}" Maximum="100" BarBrush="{DynamicResource Brush.Accent}" Height="12" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0">
+                                        <Run Text="{Binding StorageUsedPercent, Converter={StaticResource Percent}, Mode=OneWay}" />
+                                        <Run Text="{DynamicResource Overview.Used}" />
+                                    </TextBlock>
+                                    <Button Style="{StaticResource Button.Link}" Content="{DynamicResource Overview.OpenStorage}" Command="{Binding GoToCommand}" CommandParameter="storage"
+                                            HorizontalAlignment="Left" Margin="-4,10,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Charts -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.ActivityTimeline}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:LineChart Height="220" Margin="0,12,0,0" Series="{Binding Data.ActivityTimeline}" ValueFormat="Count" SeriesOffset="2" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.StorageGrowth}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:LineChart Height="220" Margin="0,12,0,0" Series="{Binding Data.StorageGrowth}" ValueFormat="Bytes" IsArea="True" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.BackupSizeTrend}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:LineChart Height="220" Margin="0,12,0,0" Series="{Binding Data.BackupSizeTrend}" ValueFormat="Bytes" SeriesOffset="1" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.CompressionSavings}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:LineChart Height="220" Margin="0,12,0,0" Series="{Binding Data.CompressionSavings}" ValueFormat="Bytes" IsArea="True" SeriesOffset="2" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.DurationTrend}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:LineChart Height="220" Margin="0,12,0,0" Series="{Binding Data.DurationTrend}" ValueFormat="Seconds" SeriesOffset="3" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.CompressionPerformance}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:BarChart Height="220" Margin="0,12,0,0" Items="{Binding Data.CompressionPerformance}" ValueFormat="MBps" MultiColor="True" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.StorageDistribution}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:DonutChart Height="200" Margin="0,12,0,0" Items="{Binding Data.StorageDistribution}" ValueFormat="Bytes" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="3" Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.Coverage}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:DonutChart Height="200" Margin="0,12,0,0" Items="{Binding Data.Coverage}" ValueFormat="Count" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Chart.ServerHealth}" Style="{StaticResource Text.Subtitle}" />
+                                <ch:BarChart Height="200" Margin="0,12,0,0" Items="{Binding Data.ServerHealth}" ValueFormat="Number" BarBrushKey="Brush.Series3" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="4" Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top">
+                                    <TextBlock Text="{DynamicResource Overview.AtRisk}" Style="{StaticResource Text.Subtitle}" />
+                                    <Button Style="{StaticResource Button.Link}" Content="{DynamicResource Overview.AllDatabases}" HorizontalAlignment="Right"
+                                            Command="{Binding GoToCommand}" CommandParameter="databases" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="{DynamicResource Overview.NoneAtRisk}" Style="{StaticResource Text.Secondary}" Margin="0,16,0,0"
+                                               Visibility="{Binding HasAtRisk, Converter={StaticResource InvBoolToVis}}" />
+                                    <DataGrid ItemsSource="{Binding Data.DatabasesAtRisk}" Height="200" Margin="0,8,0,0"
+                                              Visibility="{Binding HasAtRisk, Converter={StaticResource BoolToVis}}">
+                                        <DataGrid.InputBindings>
+                                            <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenDatabaseCommand}"
+                                                          CommandParameter="{Binding SelectedItem, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                        </DataGrid.InputBindings>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource Col.Database}" Binding="{Binding Info.Name}" Width="*" />
+                                            <DataGridTextColumn Header="{DynamicResource Col.Server}" Binding="{Binding ServerDisplayName}" Width="*" />
+                                            <DataGridTemplateColumn Header="{DynamicResource Col.Protection}" Width="Auto" SortMemberPath="Protection">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <c:StatusPill Status="{Binding Protection}" ToolTip="{Binding ProtectionDetail}" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="{DynamicResource Col.LastBackup}" Binding="{Binding LastSkyNovaBackupUtc, Converter={StaticResource RelTime}}" Width="Auto" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </c:PageStateHost>
+    </DockPanel>
+</UserControl>
