@@ -21,6 +21,14 @@ public class PipeRoundTripTests
         }
     }
 
+    // Windows reports DOMAIN\user (from the client's token); the non-Windows branch reports the bare user name.
+    private static void AssertIsCurrentUser(string? account)
+    {
+        Assert.NotNull(account);
+        var bare = account!.Contains('\\') ? account[(account.LastIndexOf('\\') + 1)..] : account;
+        Assert.Equal(Environment.UserName, bare, ignoreCase: true);
+    }
+
     private static string UniquePipe() => "skynova-test-" + Guid.NewGuid().ToString("N")[..12];
 
     [Fact]
@@ -42,9 +50,9 @@ public class PipeRoundTripTests
 
         // allowed call with result
         var me = await client.Api.WhoAmIAsync();
-        Assert.Equal(Environment.UserName, me.AccountName);
+        AssertIsCurrentUser(me.AccountName);
         Assert.Equal(UserRole.BackupOperator, me.Role);
-        Assert.Equal(Environment.UserName, authorizer.SeenAccount);
+        AssertIsCurrentUser(authorizer.SeenAccount);
 
         var plans = await client.Api.GetPlansAsync();
         Assert.Equal(ArchiveFormat.Zstd, plans.Single().Compression.Format);
@@ -60,7 +68,7 @@ public class PipeRoundTripTests
 
         // concurrent calls are matched to their responses by id
         var many = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => client.Api.WhoAmIAsync()));
-        Assert.All(many, m => Assert.Equal(Environment.UserName, m.AccountName));
+        Assert.All(many, m => AssertIsCurrentUser(m.AccountName));
 
         // server push
         var received = new TaskCompletionSource<ServiceEvent>(TaskCreationOptions.RunContinuationsAsynchronously);

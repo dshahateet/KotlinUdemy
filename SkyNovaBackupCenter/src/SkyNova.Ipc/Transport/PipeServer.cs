@@ -85,18 +85,14 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
         if (!OperatingSystem.IsWindows())
             return await authorizer.AuthorizeAsync(Environment.UserName, Array.Empty<string>(), true, ct).ConfigureAwait(false);
 
-        string name = "";
-        var groups = new List<string>();
-        var isAdmin = false;
-        // Only valid after at least one read from the pipe (see AcceptLoopAsync).
-        pipe.RunAsClient(() =>
-        {
-            using var id = WindowsIdentity.GetCurrent(TokenAccessLevels.Query);
-            name = id.Name;
-            if (id.Groups is not null) groups.AddRange(id.Groups.Select(g => g.Value));
-            isAdmin = new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator)
-                      || groups.Contains(new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null).Value);
-        });
+        // Only valid after at least one read from the pipe (see AcceptLoopAsync). The client connects with
+        // TokenImpersonationLevel.Identification, so the thread token is opened "as self" (with the service's own access
+        // rights): opening an identification-level token from the impersonated context fails with ERROR_BAD_IMPERSONATION_LEVEL.
+        using var token = PipeIdentity.OpenClientToken(pipe);
+        using var id = new WindowsIdentity(token.DangerousGetHandle());
+        var name = id.Name;
+        var groups = id.Groups?.Select(g => g.Value).ToList() ?? new List<string>();
+        var isAdmin = groups.Contains(new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null).Value);
         return await authorizer.AuthorizeAsync(name, groups, isAdmin, ct).ConfigureAwait(false);
     }
 
@@ -124,7 +120,20 @@ public sealed class PipeServer(ApiDispatcher dispatcher, ICallerAuthorizer autho
                 {
                     var req = await Framing.ReadAsync<IpcRequest>(pipe, ct).ConfigureAwait(false);
                     if (req is null) break;
-                    var caller = _caller ??= await owner.ResolveCallerAsync(pipe, ct).ConfigureAwait(false);
+                    if (_caller is null)
+                    {
+                        try { _caller = await owner.ResolveCallerAsync(pipe, ct).ConfigureAwait(false); }
+                        catch (Exception ex) when (ex is not OperationCanceledException)
+                        {
+                            // Tell the client why instead of silently dropping the connection, then close it.
+                            owner._logger.LogWarning(ex, "Could not identify the pipe client");
+                            var fail = new IpcResponse { Id = req.Id, Ok = false, ErrorType = "Unauthorized",
+                                Error = $"The service could not identify the caller: {ex.GetType().Name}: {ex.Message}" };
+                            try { await Framing.WriteAsync(pipe, fail, _writeLock, ct).ConfigureAwait(false); } catch (IOException) { }
+                            break;
+                        }
+                    }
+                    var caller = _caller;
                     // Process concurrently so a long call does not block progress pushes or other calls.
                     _ = Task.Run(async () =>
                     {
