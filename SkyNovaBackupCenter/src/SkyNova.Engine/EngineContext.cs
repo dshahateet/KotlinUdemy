@@ -137,6 +137,16 @@ public sealed class EngineLimits
     public DynamicLimiter Transfers { get; } = new(3);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid, DynamicLimiter> _perServer = new();
     public int PerServerCapacity { get; private set; } = 1;
+    /// <summary>Global transfer bandwidth cap (KB/s, 0 = unlimited), shared evenly by the concurrent transfer slots.</summary>
+    public int GlobalBandwidthKBps { get; private set; }
+
+    /// <summary>Effective cap for one transfer: the stricter of the destination's own cap and its share of the global cap.</summary>
+    public int EffectiveBandwidthKBps(int destinationKBps)
+    {
+        var share = GlobalBandwidthKBps > 0 ? Math.Max(1, GlobalBandwidthKBps / Math.Max(1, Transfers.Capacity)) : 0;
+        if (share == 0) return destinationKBps;
+        return destinationKBps > 0 ? Math.Min(destinationKBps, share) : share;
+    }
 
     public DynamicLimiter ForServer(Guid serverId) => _perServer.GetOrAdd(serverId, _ => new DynamicLimiter(PerServerCapacity));
 
@@ -146,6 +156,7 @@ public sealed class EngineLimits
         Compression.SetCapacity(s.MaxConcurrentCompressions);
         Transfers.SetCapacity(s.MaxConcurrentTransfers);
         PerServerCapacity = Math.Max(1, s.MaxConcurrentBackupsPerServer);
+        GlobalBandwidthKBps = Math.Max(0, s.GlobalBandwidthKBps);
         foreach (var l in _perServer.Values) l.SetCapacity(PerServerCapacity);
     }
 }

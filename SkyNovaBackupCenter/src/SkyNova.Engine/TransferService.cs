@@ -65,6 +65,13 @@ public sealed class TransferService(EngineContext ctx, NotificationService notif
         try
         {
             var provider = ctx.Storage.Get(dest.Kind);
+            var cap = ctx.Limits.EffectiveBandwidthKBps(dest.MaxBandwidthKBps);
+            if (cap != dest.MaxBandwidthKBps)
+            {
+                // Apply the global bandwidth cap without mutating the stored destination.
+                dest = System.Text.Json.JsonSerializer.Deserialize<StorageDestination>(System.Text.Json.JsonSerializer.Serialize(dest))!;
+                dest.MaxBandwidthKBps = cap;
+            }
             var naming = new NamingContext(server.DisplayName, server.InstanceLabel, job.DatabaseName,
                 job.BackupTimestampLocal ?? ctx.Clock.UtcNow, job.BackupType, job.CopyOnly, job.NativeCompressionUsed, job.ShortId);
             var folder = FolderTemplate.Render(dest.FolderTemplate, naming);
