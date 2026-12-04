@@ -94,14 +94,14 @@ public static class ScheduleCalculator
             var windowStart = rule.WindowStart ?? new TimeOnly(0, 0);
             var windowEnd = rule.WindowEnd ?? new TimeOnly(23, 59, 59);
             var dayStart = day.ToDateTime(TimeOnly.MinValue);
-            var first = day.ToDateTime(windowStart);
-            // align to the step grid from midnight
-            var offset = first - dayStart;
-            var aligned = dayStart + TimeSpan.FromTicks((long)Math.Ceiling(offset.Ticks / (double)step.Ticks) * step.Ticks);
-            var last = day.ToDateTime(windowEnd);
+            // A window whose end is before its start crosses midnight (e.g. 22:00-02:00): it covers both ends of the day.
+            var overnight = windowEnd < windowStart;
             DateTimeOffset? lastUtc = null;
-            for (var t = aligned; t <= last && t.Date == dayStart.Date; t += step)
+            // walk the step grid from midnight
+            for (var t = dayStart; t.Date == dayStart.Date; t += step)
             {
+                var tod = TimeOnly.FromDateTime(t);
+                if (overnight ? tod < windowStart && tod > windowEnd : tod < windowStart || tod > windowEnd) continue;
                 var utc = ToUtc(t, tz);
                 if (lastUtc == utc) continue; // two local times collapsing into one instant (DST gap)
                 lastUtc = utc;

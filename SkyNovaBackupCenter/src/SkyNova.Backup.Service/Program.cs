@@ -140,7 +140,11 @@ static void ConfigureServices(IServiceCollection s, ServicePaths paths)
     s.AddSingleton<IBackupCenterApi>(sp => sp.GetRequiredService<BackupCenterApi>());
     s.AddSingleton<ApiDispatcher>();
     s.AddSingleton<ICallerAuthorizer, CallerAuthorizer>();
-    s.AddSingleton<PipeServer>();
+    // SKYNOVA_PIPE_NAME exists for side-by-side test instances; production uses the fixed, ACL-protected name.
+    s.AddSingleton(sp => new PipeServer(sp.GetRequiredService<ApiDispatcher>(), sp.GetRequiredService<ICallerAuthorizer>(), sp.GetRequiredService<ILogger<PipeServer>>())
+    {
+        PipeName = Environment.GetEnvironmentVariable("SKYNOVA_PIPE_NAME") is { Length: > 0 } n ? n : IpcConstants.PipeName,
+    });
 }
 
 static void AddHosted<T>(IServiceCollection s) where T : class, IHostedService

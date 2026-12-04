@@ -1,0 +1,15 @@
+SkyNova Backup Center
+Copyright (c) 2026 SkyNova. All rights reserved.
+
+This software and its documentation are proprietary. No license to use, copy, modify or distribute
+the software is granted except under a separate written agreement with the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES (INCLUDING LOSS OF DATA) OR
+OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+Before production use, the software must pass the safety, security and restore tests described in
+docs/TestReport.md in the customer's own isolated test environment.
+
+Third-party components are licensed under their own terms; see THIRD-PARTY-NOTICES.md.

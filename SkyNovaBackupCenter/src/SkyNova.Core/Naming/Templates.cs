@@ -94,9 +94,10 @@ public static class FolderTemplate
     public static string Render(string template, NamingContext context)
     {
         var rendered = TemplateEngine.Render(string.IsNullOrWhiteSpace(template) ? "" : template, context);
+        // Filter "." / ".." / blank segments before sanitizing: SanitizeSegment would turn them into "_" folders.
         var segments = rendered.Split(new[] { '/', '\\' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(PathSanitizer.SanitizeSegment)
-            .Where(s => s.Length > 0 && s != "." && s != "..");
+            .Where(s => s.Trim() is { Length: > 0 } t && t != "." && t != "..")
+            .Select(PathSanitizer.SanitizeSegment);
         return string.Join('/', segments);
     }
 }
